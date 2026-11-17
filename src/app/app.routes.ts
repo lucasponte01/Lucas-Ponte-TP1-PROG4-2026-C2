@@ -52,5 +52,10 @@ export const routes: Routes = [
         loadComponent:() => import('./pages/resenas/resenas').then(m => m.Resenas),
         canActivate :[authGuard]
     },
+    {
+        path: 'compra/butacas',
+        loadComponent: () => import('./pages/butacas/butacas').then(m => m.Butacas),
+        canActivate: [authGuard]
+    }
     
 ];

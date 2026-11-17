@@ -17,6 +17,15 @@ export class ButacaService {
     return data as Butaca[];
   }
 
+  async mostrar_funcion_y_butacas(funcion_id : string){
+    const { data, error } = await this.sup.client.from('funciones').select('*').eq('id', funcion_id).single();
+
+    if (error) throw error;
+
+    return data;
+
+  }
+
   async mostrar_ocupadas(funcion_id: string): Promise<string[]> {
     const { data, error } = await this.sup.client
       .from('butacas_ocupadas')
@@ -40,5 +49,23 @@ export class ButacaService {
 
     const { error } = await this.sup.client.from('reservas_temporales').insert(filas);
     if (error) throw error;
+  }
+
+  realtime_butacas(funcionId: string, callback: () => void){
+    return this.sup.client
+      .channel(`room-${funcionId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'reservas_temporales',
+          filter: `funcion_id=eq.${funcionId}`
+        },
+        () => {
+          callback(); 
+        }
+      )
+      .subscribe();
   }
 }

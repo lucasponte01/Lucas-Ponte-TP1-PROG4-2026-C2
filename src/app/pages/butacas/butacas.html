@@ -1,0 +1,60 @@
+<body class="body">
+  <app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+  <div class="container">
+    <h2>Seleccioná tus Butacas</h2>
+
+    @if (cargando()) {
+      <p class="mensaje-cargando">Cargando mapa de la sala...</p>
+    } @else {
+      <div class="sala-cine">
+        <!-- Pantalla de referencia -->
+        <div class="pantalla-cine">PANTALLA</div>
+
+        <!-- Contenedor de las filas -->
+         <div class="mapa-butacas">
+            @for (grupo of filasConButacas(); track grupo.fila) {
+                <div class="fila-asientos">
+                <span class="letra-fila">{{ grupo.fila }}</span>
+                
+                <div class="asientos-grid">
+                    @for (butaca of grupo.butacas; track butaca.id) {
+                    <button 
+                        type="button"
+                        class="asiento"
+                        [class.es-vip]="butaca.tipo === 'vip'"
+                        [class.es-discapacidad]="butaca.tipo === 'accesible'"
+                        [class.ocupada]="estaOcupada(butaca.id)"
+                        [class.seleccionada]="estaSeleccionada(butaca.id)"
+                        [disabled]="estaOcupada(butaca.id)"
+                        (click)="Seleccionar(butaca)">
+                        {{ butaca.numero }}
+                    </button>
+                    }
+                </div>
+                  <span class="letra-fila">{{ grupo.fila }}</span>
+                </div>
+            }
+            </div>
+
+        <!-- Leyenda -->
+        <div class="leyenda">
+          <div class="item-leyenda"><span class="asiento"></span> Libre</div>
+          <div class="item-leyenda"><span class="asiento seleccionada"></span> Seleccionada</div>
+          <div class="item-leyenda"><span class="asiento ocupada"></span> Ocupada</div>
+          <div class="item-leyenda"><span class="asiento es-vip"></span> VIP</div>
+          <div class="item-leyenda"><span class="asiento es-discapacidad"></span> Accesible</div>
+        </div>
+
+        <!-- Botón de confirmar si hay seleccionadas -->
+        @if (butacasSeleccionadasIds().length > 0) {
+        <div class="contenedor-accion">
+          <button type="button" class="btn-elegir-butacas" (click)="confirmarReserva()">
+            Confirmar Butacas ({{ butacasSeleccionadasIds().length }})
+          </button>
+        </div>
+      }
+    </div>
+    }
+  </div>
+</body>
