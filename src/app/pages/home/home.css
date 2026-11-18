@@ -103,7 +103,7 @@ body {
 }
 
 .btn_nav:hover {
-  filter: brightness(1.1);
+  background-color: #427C8E;
 }
 
 .input {

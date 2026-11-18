@@ -1,0 +1,202 @@
+/* --- Fondo y contenedores generales --- */
+body {
+  background-color: #1e3c42; /* Tonos oscuros acordes al sistema */
+  color: #ffffff;
+  font-family: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+.main-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  min-height: calc(100vh - 120px);
+}
+
+/* --- Barra de navegación superior de pestañas --- */
+.navbar-menu {
+  display: flex;
+  gap: 12px;
+  padding: 15px 30px;
+  background-color: #1a3338;
+  border-bottom: 1px solid #2a525b;
+  overflow-x: auto;
+}
+
+.btn_nav {
+  background-color: #41BFAD; /* Turquesa vibrante */
+  color: #1a3036;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.btn_nav:hover {
+  background-color: #427C8E;
+}
+
+.btn_nav:active {
+  transform: scale(0.97);
+}
+
+/* --- Tarjeta contenedora principal (Estilo idéntico a la captura) --- */
+.card {
+  background-color: #244952;
+  border: 1px solid #366E79;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 650px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* --- Textos y Títulos --- */
+.textos, .titulo-seccion {
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.subtitulo-seccion {
+  color: #e0e0e0;
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+}
+
+/* --- Grillas de Formularios --- */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.full-width, .full-width-input {
+  width: 100%;
+}
+
+/* --- Contenedor de Archivos (Inputs File) --- */
+.file-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-container label {
+  font-size: 0.95rem;
+  color: #d1d5db;
+}
+
+.file-container input[type="file"] {
+  background-color: #1b383f;
+  border: 1px solid #366E79;
+  border-radius: 8px;
+  padding: 10px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* --- Botones de acción principales --- */
+.boton_i {
+  background-color: #366E79;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-align: center;
+}
+
+.boton_i:hover:not(:disabled) {
+  background-color: #427C8E;
+}
+
+.boton_i:disabled {
+  background-color: #2a525b;
+  color: #888888;
+  cursor: not-allowed;
+}
+
+/* --- Listas de selección (Modificar / Eliminar) --- */
+.lista-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.peliculas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.pelicula-item {
+  background-color: #1b383f;
+  border: 1px solid #366E79;
+  border-radius: 8px;
+  padding: 12px 15px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pelicula-item:hover {
+  background-color: #244952;
+  border-color: #427C8E;
+}
+
+.pelicula-nombre {
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+/* --- Botón específico de eliminar --- */
+.btn-eliminar {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.btn-eliminar:hover {
+  background-color: #b91c1c;
+}
+
+/* --- Listas de Checkboxes (para combos) --- */
+.productos-checkbox-list {
+  background-color: #1b383f;
+  border: 1px solid #366E79;
+  border-radius: 8px;
+  padding: 12px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.error_precio{
+  width: 100%;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: #ff5555;
+  margin-top: 2px;
+  margin-bottom: 0;
+}

@@ -1,0 +1,135 @@
+<body>
+    <app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+    <nav class="navbar navbar-menu">
+    <button class="btn_nav" (click)="cambiarVista('crear')">Crear</button>
+    <button class="btn_nav" (click)="cambiarVista('modificar')">Modificar</button>
+    <button class="btn_nav" (click)="cambiarVista('eliminar')">Eliminar</button>
+    <button class="btn_nav" (click)="cambiarVista('combo/crear')">crear combo</button>
+    <button class="btn_nav" (click)="cambiarVista('combo/desactivar o activar')">actualizar combo</button>
+    </nav>
+
+    <div class="main-content">
+         @switch (vistaActiva()) {
+
+            @case ('crear') {
+                <div class="card">
+                <h2 class="textos">Crear Producto</h2>
+                <form [formGroup]="form_crear" (ngSubmit)="crear_producto()" class="form-grid">
+                    <app-campo-input id="nombre_Producto" label="Nombre del Producto" [control]="$any(form_crear.controls.nombre)" type="text">
+                    <app-error-requerido mensaje="El nombre del Producto es requerido" [errors]="form_crear.controls.nombre.errors"></app-error-requerido>
+                    <app-error-minlenght mensaje="El nombre del Producto debe tener al menos 1 caracter" [errors]="form_crear.controls.nombre.errors"></app-error-minlenght>  
+                    <app-error-maxlenght mensaje="El nombre del Producto no puede tener más de 100 caracteres" [errors]="form_crear.controls.nombre.errors"></app-error-maxlenght>
+                    <app-error-pattern mensaje="El nombre del Producto solo puede contener letras, números y espacios" [errors]="form_crear.controls.nombre.errors"></app-error-pattern>
+                    </app-campo-input>
+
+                    <app-campo-input id="precio_Producto" label="precio del Producto" [control]="form_crear.controls.precio" type="number" >
+                    <app-error-requerido mensaje="El precio del Producto es requerido" [errors]="form_crear.controls.precio.errors"></app-error-requerido>
+                    @if (form_crear.controls.precio.errors) {
+                        <p  class="error_precio">el producto debe tener un precio minimo de 1 y maximo de 100.000</p>
+                    }
+                    
+                    </app-campo-input>
+                    
+                    <app-campo-input id="Categorias_Producto" label="Categorias" [control]="$any(form_crear.controls.categorias)" type="text">
+                    <app-error-requerido mensaje="Las Categorias son requeridos" [errors]="form_crear.controls.categorias.errors"></app-error-requerido>
+                    <app-error-minlenght mensaje="Las Categorias deben tener al menos 1 caracter" [errors]="form_crear.controls.categorias.errors"></app-error-minlenght>
+                    <app-error-maxlenght mensaje="Las Categorias no pueden tener más de 100 caracteres" [errors]="form_crear.controls.categorias.errors"></app-error-maxlenght>
+                    <app-error-pattern mensaje="Las Categorias solo pueden contener letras, números y espacios" [errors]="form_crear.controls.categorias.errors"></app-error-pattern>
+                    </app-campo-input>
+
+                <div class="file-container">
+                    <label for="foto_nativo">Imagen de película</label>
+                    <input id="foto_nativo" type="file" accept="image/*" (change)="archivo($event , form_crear)" class="input">
+                </div>
+
+                    
+
+                    <button type="submit" class="boton_i full-width-input" [disabled]="form_crear.invalid ">
+                        Crear producto
+                    </button>
+                </form>
+                </div>
+            }
+            @case ('modificar') {
+                <div class="card">
+                <div class="lista-seccion">
+                    <h3 class="titulo-seccion">Listado de Productos de Candy</h3>
+                    <div class="peliculas-lista">
+                    @for (item of productos(); track item.id) {
+                        <div class="pelicula-item" (click)="seleccionar_producto_para_editar(item)">
+                        <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.nombre }} - ${{ item.precio }}</span>
+                        </div>
+                    }
+                    </div>
+                </div>
+
+                
+
+                @if (producto_seleccionado()) {
+                    <form [formGroup]="form_edicion" (ngSubmit)="modificar_producto()" class="form-grid">
+                    <h4 class="subtitulo-seccion full-width">Editar Datos del Producto</h4>
+                    
+                    <div class="input-grupo-col">
+                        <app-campo-input id="nombre_edit" label="Nombre" [control]="$any(form_edicion.controls.nombre)" type="text">
+                        <app-error-requerido mensaje="El nombre del producto es requerido" [errors]="form_edicion.controls.nombre.errors"></app-error-requerido>
+                        <app-error-minlenght mensaje="El nombre debe tener al menos 1 caracter" [errors]="form_edicion.controls.nombre.errors"></app-error-minlenght>
+                        <app-error-maxlenght mensaje="El nombre no puede tener más de 100 caracteres" [errors]="form_edicion.controls.nombre.errors"></app-error-maxlenght>    
+                        <app-error-pattern mensaje="El nombre solo puede contener letras, números y espacios" [errors]="form_edicion.controls.nombre.errors"></app-error-pattern>  
+                        </app-campo-input>
+                    </div>
+
+                    <div class="input-grupo-col">
+                        <app-campo-input id="precio_edit" label="Precio" [control]="$any(form_edicion.controls.precio)" type="number">
+                        <app-error-requerido mensaje="El precio es requerido" [errors]="form_edicion.controls.precio.errors"></app-error-requerido>
+                        </app-campo-input>
+                    </div>
+
+                    <div class="input-grupo-col">
+                        <app-campo-input id="categorias_edit" label="Categorías (separadas por comas)" [control]="$any(form_edicion.controls.categorias)" type="text">
+                        <app-error-requerido mensaje="Las categorías son requeridas" [errors]="form_edicion.controls.categorias.errors"></app-error-requerido>
+                        <app-error-minlenght mensaje="Las categorías deben tener al menos 1 caracter" [errors]="form_edicion.controls.categorias.errors"></app-error-minlenght>
+                        <app-error-maxlenght mensaje="Las categorías no pueden tener más de 100 caracteres" [errors]="form_edicion.controls.categorias.errors"></app-error-maxlenght>
+                        <app-error-pattern mensaje="Las categorías solo pueden contener letras, números, espacios y comas" [errors]="form_edicion.controls.categorias.errors"></app-error-pattern>
+                        </app-campo-input>
+                    </div>
+                    
+                    <div class="input-grupo-col full-width">
+                        <div class="file-container">
+                            <label for="imagen_edit_nativo">Cambiar imagen (opcional)</label>
+                            <input id="imagen_edit_nativo" type="file" accept="image/*" (change)="archivo($event , form_edicion)" class="input">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="boton_i full-width" [disabled]="form_edicion.invalid">
+                        Editar producto
+                    </button>
+                    </form>
+                }
+                </div>
+            }
+            @case ('eliminar') {
+                <div class="card">
+                <div class="lista-seccion">
+                    <h3 class="titulo-seccion">Listado de Productos</h3>
+                    <div class="peliculas-lista">
+                    @for (item of productos(); track item.id) {
+                        <div class="pelicula-item" (click)="form_eliminar.controls.nombre.setValue(item.nombre)">
+                        <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.nombre }}</span>
+                        </div>
+                    }
+                    </div>
+                </div>
+                
+                <div class="eliminar-seccion">
+                    <form [formGroup]="form_eliminar" (ngSubmit)="eliminar_producto()" class="input-grupo">
+                    <app-campo-input id="nombre_delete" label="Nombre del Producto a eliminar" [control]="$any(form_eliminar.controls.nombre)" type="text"></app-campo-input>
+                    <button type="submit" class="btn-eliminar">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+            }
+    }   
+    </div>
+
+</body>

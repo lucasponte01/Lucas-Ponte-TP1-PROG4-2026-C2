@@ -18,6 +18,14 @@ export class CandyServise {
         }
         return data as CandyProducto[];
     }
+
+    async mostrar_productos_id(nombre:string){
+        const { data, error } = await this.candy.select('*').eq('nombre' , nombre).single();
+        if (error) {
+            throw error;
+        }
+        return data as CandyProducto;
+    }
     
     async subirArchivo(file: File): Promise<string | null> {
         const ruta = `${Date.now()}.${file.type.split('/')[1]}`;
@@ -58,5 +66,5 @@ export class CandyServise {
         console.log(data,error);
     }
     
-
+    
 }

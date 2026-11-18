@@ -65,8 +65,12 @@ body {
   transition: filter 0.2s;
 }
 
-.navbar-menu .btn_nav:hover {
+.navbar-menu  {
   filter: brightness(1.1);
+}
+
+.btn_nav:hover {
+  background-color: #427C8E;
 }
 
 /* Contenedor principal */
