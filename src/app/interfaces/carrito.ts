@@ -1,7 +1,8 @@
 export interface ItemCarrito {
-  id: string;
+  id: string; // ej: butaca.id o producto/combo.id
   nombre: string;
   precio: number;
-  tipo: 'entrada' | 'candy' | 'combo'; // <-- Agregamos 'entrada' aquí
   cantidad: number;
+  tipo: 'entrada' | 'candy';
+  detalle?: string; 
 }

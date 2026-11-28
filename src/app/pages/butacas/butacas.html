@@ -2,16 +2,17 @@
   <app-navbar [logo_menus]="logo_menus"></app-navbar>
 
   <div class="container">
-    <h2>Seleccioná tus Butacas</h2>
+    
+      <h2>Seleccioná tus Butacas</h2>
 
     @if (cargando()) {
       <p class="mensaje-cargando">Cargando mapa de la sala...</p>
     } @else {
       <div class="sala-cine">
-        <!-- Pantalla de referencia -->
+        
         <div class="pantalla-cine">PANTALLA</div>
 
-        <!-- Contenedor de las filas -->
+       
          <div class="mapa-butacas">
             @for (grupo of filasConButacas(); track grupo.fila) {
                 <div class="fila-asientos">
@@ -37,7 +38,7 @@
             }
             </div>
 
-        <!-- Leyenda -->
+        
         <div class="leyenda">
           <div class="item-leyenda"><span class="asiento"></span> Libre</div>
           <div class="item-leyenda"><span class="asiento seleccionada"></span> Seleccionada</div>
@@ -46,15 +47,18 @@
           <div class="item-leyenda"><span class="asiento es-discapacidad"></span> Accesible</div>
         </div>
 
-        <!-- Botón de confirmar si hay seleccionadas -->
-        @if (butacasSeleccionadasIds().length > 0) {
-        <div class="contenedor-accion">
-          <button type="button" class="btn-elegir-butacas" (click)="confirmarReserva()">
-            Confirmar Butacas ({{ butacasSeleccionadasIds().length }})
-          </button>
-        </div>
+        
+        @if (carritoService.cantidadTotal() > 0) {
+        <button type="button" class="btn-elegir-butacas" (click)="carritoService.abrir()">
+          Carrito ({{ carritoService.cantidadTotal() }})
+        </button>
       }
     </div>
     }
   </div>
+
+  <app-carrito
+    textoContinuar="Ir a Candy Bar"
+    (continuar)="irACandyDesdeCarrito()"
+  ></app-carrito>
 </body>

@@ -1,0 +1,89 @@
+@if (carrito.abierto()) {
+  <div class="carrito-backdrop" (click)="carrito.cerrar()">
+    <div class="carrito-modal" (click)="$event.stopPropagation()">
+      <div class="carrito-header">
+        <h3>Tu Carrito</h3>
+        <button type="button" class="carrito-close" (click)="carrito.cerrar()" aria-label="Cerrar carrito">
+          ✕
+        </button>
+      </div>
+
+      <div class="carrito-body">
+        @if (carrito.items().length === 0) {
+          <p class="carrito-vacio">Todavía no agregaste butacas ni productos.</p>
+        } @else {
+          @if (carrito.entradas().length > 0) {
+            <div class="carrito-grupo">
+              <span class="carrito-grupo-titulo">Entradas</span>
+              @for (item of carrito.entradas(); track item.id) {
+                <div class="carrito-item">
+                  <div class="carrito-item-info">
+                    <strong>{{ item.nombre }}</strong>
+                    
+                    <span>{{ (item.precio * item.cantidad) | currency: 'ARS' }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="carrito-btn-quitar"
+                    (click)="carrito.quitarItem(item.id, 'entrada')"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (carrito.productosCandy().length > 0) {
+            <div class="carrito-grupo">
+              <span class="carrito-grupo-titulo">Candy Bar</span>
+              @for (item of carrito.productosCandy(); track item.id) {
+                <div class="carrito-item">
+                  <div class="carrito-item-info">
+                    <strong>{{ item.nombre }}</strong>
+                    @if (item.detalle) {
+                      <small>{{ item.detalle }}</small>
+                    }
+                    <span>{{ (item.precio * item.cantidad) | currency: 'ARS' }}</span>
+                  </div>
+
+                  <div class="carrito-controles">
+                    <button type="button" class="carrito-btn-cant" (click)="restar(item.id, 'candy')">-</button>
+                    <span class="carrito-cant">{{ item.cantidad }}</span>
+                    <button type="button" class="carrito-btn-cant" (click)="sumar(item.id, 'candy')">+</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      @if (carrito.items().length > 0) {
+        <div class="carrito-footer">
+          <div class="carrito-resumen-linea">
+            <span>Subtotal Entradas</span>
+            <strong>{{ carrito.subtotalEntradas() | currency: 'ARS' }}</strong>
+          </div>
+          <div class="carrito-resumen-linea">
+            <span>Subtotal Candy Bar</span>
+            <strong>{{ carrito.subtotalCandy() | currency: 'ARS' }}</strong>
+          </div>
+          <div class="carrito-resumen-total">
+            <span>Total</span>
+            <strong>{{ carrito.totalGeneral() | currency: 'ARS' }}</strong>
+          </div>
+
+          <div class="carrito-acciones">
+            <button type="button" class="carrito-btn-limpiar" (click)="carrito.limpiar()">
+              Vaciar
+            </button>
+            <button type="button" class="carrito-btn-continuar" (click)="onContinuar()">
+              {{ textoContinuar() }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

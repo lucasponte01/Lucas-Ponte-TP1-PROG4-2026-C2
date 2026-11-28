@@ -1,0 +1,125 @@
+import { computed, inject, Injectable, signal } from "@angular/core";
+import { ItemCarrito } from "../../interfaces/carrito";
+import { Router } from "@angular/router";
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private router = inject(Router);
+  abierto = signal<boolean>(false);
+  items = signal<ItemCarrito[]>([]);
+  private huboItems = signal<boolean>(false);
+
+  entradas = computed(() => this.items().filter((i) => i.tipo === 'entrada'));
+  productosCandy = computed(() => this.items().filter((i) => i.tipo === 'candy'));
+
+  subtotalEntradas = computed(() =>
+    this.entradas().reduce((acc, item) => acc + item.precio * item.cantidad, 0)
+  );
+
+  subtotalCandy = computed(() =>
+    this.productosCandy().reduce((acc, item) => acc + item.precio * item.cantidad, 0)
+  );
+
+  totalGeneral = computed(() => this.subtotalEntradas() + this.subtotalCandy());
+  cantidadTotal = computed(() =>
+    this.items().reduce((acc, item) => acc + item.cantidad, 0)
+  );
+
+  abrir() {
+    this.abierto.set(true);
+  }
+
+  cerrar() {
+    this.abierto.set(false);
+  }
+
+  toggle() {
+    this.abierto.update((v) => !v);
+  }
+
+  sincronizarButaca(
+    butaca: { id: string; nombre: string; precio: number; detalle?: string },
+    seleccionada: boolean
+  ) {
+    if (!seleccionada) {
+      this.quitarItem(butaca.id, 'entrada', false);
+      return;
+    }
+
+    this.huboItems.set(true);
+    this.items.update((lista) => {
+      const existe = lista.some((i) => i.id === butaca.id && i.tipo === 'entrada');
+      if (existe) return lista;
+      return [
+        ...lista,
+        {
+          id: butaca.id,
+          nombre: butaca.nombre,
+          precio: Number(butaca.precio),
+          cantidad: 1,
+          tipo: 'entrada',
+          detalle: butaca.detalle,
+        },
+      ];
+    });
+  }
+
+  agregarItem(nuevo: Omit<ItemCarrito, 'cantidad'>, cantidad = 1) {
+    this.huboItems.set(true);
+    this.items.update((lista) => {
+      const idx = lista.findIndex(
+        (i) => i.id === nuevo.id && i.tipo === nuevo.tipo
+      );
+      if (idx > -1) {
+        const copia = [...lista];
+        copia[idx] = {
+          ...copia[idx],
+          cantidad: copia[idx].cantidad + cantidad,
+        };
+        return copia;
+      }
+      return [...lista, { ...nuevo, cantidad }];
+    });
+  }
+
+  cambiarCantidad(id: string, tipo: 'entrada' | 'candy', delta: number, redirigirAlHome = true) {
+    this.items.update((lista) =>
+      lista
+        .map((item) =>
+          item.id === id && item.tipo === tipo
+            ? { ...item, cantidad: item.cantidad + delta }
+            : item
+        )
+        .filter((item) => item.cantidad > 0)
+    );
+    this.evaluarCarritoVacio(redirigirAlHome);
+  }
+
+  quitarItem(id: string, tipo: 'entrada' | 'candy', redirigirAlHome = true) {
+    this.items.update((lista) =>
+      lista.filter((item) => !(item.id === id && item.tipo === tipo))
+    );
+    this.evaluarCarritoVacio(redirigirAlHome);
+  }
+
+  limpiar(redirigirAlHome = true) {
+    const teniaItems = this.items().length > 0 || this.huboItems();
+    this.items.set([]);
+    this.huboItems.set(false);
+    this.cerrar();
+
+    if (redirigirAlHome && teniaItems) {
+      this.router.navigate(['/home']); 
+    }
+  }
+
+  private evaluarCarritoVacio(redirigirAlHome: boolean) {
+    if (this.items().length === 0 && this.huboItems()) {
+      this.huboItems.set(false);
+      this.cerrar();
+      if (redirigirAlHome) {
+        this.router.navigate(['/home']); 
+      }
+    }
+  }
+}

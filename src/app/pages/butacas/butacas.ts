@@ -1,26 +1,32 @@
-import { Component, inject, OnDestroy, signal } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import Butaca from '../../interfaces/butaca';
 import { ButacaService } from '../../services/butacas/butacas';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
+import { CarritoService } from '../../services/carrito/carrito';
+import { Carrito } from '../../components/ui/carrito/carrito';
 
 @Component({
   selector: 'app-butacas',
   standalone: true,
-  imports: [NavbarComponent, RouterModule],
+  imports: [NavbarComponent, RouterModule, Carrito],
   styleUrl: './butacas.css',
   templateUrl: './butacas.html',
 })
 export class Butacas implements OnDestroy{
   logo_menus = "/assets/imagenes/Gemini2.png";
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private butacaService = inject(ButacaService);
+  carritoService = inject(CarritoService);
 
   cargando = signal(true);
   funcionActual = signal<any>(null);
   filasConButacas = signal<{ fila: string; butacas: Butaca[] }[]>([]);
   butacasOcupadasIds = signal<string[]>([]);
-  butacasSeleccionadasIds = signal<string[]>([]);
+  butacasSeleccionadasIds = computed(() =>
+  this.carritoService.entradas().map((item) => item.id)
+);
 
   private subscription: any;
 
@@ -50,16 +56,11 @@ ngOnDestroy() {
     try {
       this.cargando.set(true);
 
-      
       const funcion = await this.butacaService.mostrar_funcion_y_butacas(funcionId);
       this.funcionActual.set(funcion);
-   
       const butacasSala = await this.butacaService.mostrar_por_sala(funcion.sala_id);
-  
       const ocupadas = await this.butacaService.mostrar_ocupadas(funcionId);
-
       this.butacasOcupadasIds.set(ocupadas);
-
      
       const agrupadas = (butacasSala || []).reduce((acc: { [key: string]: Butaca[] }, butaca: Butaca) => {
         if (!acc[butaca.fila]) acc[butaca.fila] = [];
@@ -81,6 +82,16 @@ ngOnDestroy() {
     }
   }
 
+  private obtenerPrecioButaca(butaca: Butaca): number {
+    const funcion = this.funcionActual();
+    const b = butaca as any;
+
+    if (butaca.tipo === 'vip') {
+      return Number(b.precio ?? funcion?.precio_vip ?? funcion?.precio ?? 0);
+    }
+    return Number(b.precio_base ?? funcion?.precio_base ?? b.precio ??0);
+  }
+
   Seleccionar(butaca: Butaca) {
     if (this.butacasOcupadasIds().includes(butaca.id)) return;
 
@@ -89,17 +100,21 @@ ngOnDestroy() {
       if (!confirmar) return;
     }
 
-    const seleccionadas = [...this.butacasSeleccionadasIds()];
-    const index = seleccionadas.indexOf(butaca.id);
+    const yaEstaSeleccionada = this.estaSeleccionada(butaca.id);
+    const ahoraSeleccionada = !yaEstaSeleccionada;
 
-    if (index > -1) {
-      seleccionadas.splice(index, 1);
-    } else {
-      seleccionadas.push(butaca.id);
-    }
-
-    this.butacasSeleccionadasIds.set(seleccionadas);
+    const salaLabel = this.funcionActual()?.sala_id ? `Sala ${this.funcionActual().sala_id}` : 'Entrada';
+    this.carritoService.sincronizarButaca(
+      {
+        id: butaca.id,
+        nombre: `Fila ${butaca.fila} - Asiento ${butaca.numero}`,
+        precio: this.obtenerPrecioButaca(butaca),
+        detalle: `${salaLabel}${butaca.tipo === 'vip' ? ' · VIP' : ''}`,
+      },
+      ahoraSeleccionada
+    );
   }
+
 
   estaSeleccionada(id: string): boolean {
     return this.butacasSeleccionadasIds().includes(id);
@@ -124,5 +139,15 @@ ngOnDestroy() {
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  irACandyDesdeCarrito() {
+    this.carritoService.cerrar();
+    this.router.navigate(['/candy'], {
+      queryParams: {
+        funcionId: this.funcionActual()?.id,
+        modoCompra: '1',
+      },
+    });
   }
 }

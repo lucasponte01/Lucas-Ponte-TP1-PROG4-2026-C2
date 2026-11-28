@@ -6,9 +6,13 @@ import CandyProducto, { CandyPorCrear } from '../../../interfaces/cady_productos
 import ComboProducto from '../../../interfaces/combos';
 import { ComboServise } from '../../../services/combo/combos';
 import { CurrencyPipe } from '@angular/common';
+import { CarritoService } from '../../../services/carrito/carrito';
+import { ActivatedRoute } from '@angular/router';
+import { Carrito } from '../../../components/ui/carrito/carrito';
+import { SoloCompra } from '../../../directives/solo-compra';
 
 @Component({
-  imports: [NavbarComponent, CampoInput , CurrencyPipe],
+  imports: [NavbarComponent, CampoInput, CurrencyPipe, Carrito , SoloCompra],
   selector: 'app-candy',
   styleUrl: './candy.css',
   templateUrl: './candy.html',
@@ -17,11 +21,24 @@ export class Candy {
   logo_menus = "/assets/imagenes/Gemini2.png"
   candy = inject(CandyServise);
   combo = inject(ComboServise)
+  carrito = inject(CarritoService);
+  private route = inject(ActivatedRoute);
+
   cargando = signal<boolean | null>(null)
   candy_muestra = signal<CandyProducto[]>([]);
   combo_muestra = signal<ComboProducto[]>([]);
+  funcionId = signal<string | null>(null);
+  vieneEnModoCompra = signal<boolean>(false);
+
+  modoCompra = computed(
+    () => this.vieneEnModoCompra() || this.carrito.entradas().length > 0
+  );
 
    async ngOnInit() {
+    this.route.queryParams.subscribe((params) => {
+      this.funcionId.set(params['funcionId'] ?? null);
+      this.vieneEnModoCompra.set(params['modoCompra'] === '1');
+    });
     this.cargando.set(true);
     try {
       
@@ -69,4 +86,40 @@ onBuscar(texto: string): void {
     this.candy_muestra.set(await this.candy.mostrar_productos());
     this.combo_muestra.set(await this.combo.obtenerCombos())
   }
+
+  cantidadEnCarrito(id: string): number {
+    return (
+      this.carrito.productosCandy().find((item) => item.id === id && item.tipo === 'candy')?.cantidad ?? 0);
+  }
+
+  agregarCandy(
+    item: { id: string; nombre: string; precio: number },
+    detalle?: string
+  ) {
+    this.carrito.agregarItem(
+      {
+        id: item.id,
+        nombre: item.nombre,
+        precio: Number(item.precio),
+        tipo: 'candy',
+        detalle,
+      },
+      1
+    );
+  }
+
+  restarCandy(id: string) {
+    this.carrito.cambiarCantidad(id, 'candy', -1);
+  }
+
+  continuarCompra() {
+    this.carrito.cerrar();
+    
+    console.log('Listo para confirmar compra unificada:', {
+      funcionId: this.funcionId(),
+      items: this.carrito.items(),
+      total: this.carrito.totalGeneral(),
+    });
+  }
+
 }

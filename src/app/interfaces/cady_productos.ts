@@ -22,3 +22,10 @@ export interface CandyPorModificar {
   foto:string
 }
 
+export interface ItemCarritoCandy {
+  id: string;
+  nombre: string;
+  precio: number;
+  tipo: 'producto' | 'combo';
+  cantidad: number;
+}
