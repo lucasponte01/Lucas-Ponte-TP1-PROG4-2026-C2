@@ -22,7 +22,7 @@ export class Carrito {
     this.carrito.cambiarCantidad(id, tipo, -1);
   }
 
-  onContinuar() {
+  Continuar() {
     this.continuar.emit();
   }
 }

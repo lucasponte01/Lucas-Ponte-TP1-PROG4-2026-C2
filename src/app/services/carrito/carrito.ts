@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
-import { ItemCarrito } from "../../interfaces/carrito";
+import { ItemCarrito, ResumenFuncionCarrito } from "../../interfaces/carrito";
 import { Router } from "@angular/router";
 
 @Injectable({ providedIn: 'root' })
@@ -33,7 +33,7 @@ export class CarritoService {
     this.abierto.set(false);
   }
 
-  toggle() {
+  cambiar() {
     this.abierto.update((v) => !v);
   }
 
@@ -103,15 +103,17 @@ export class CarritoService {
   }
 
   limpiar(redirigirAlHome = true) {
-    const teniaItems = this.items().length > 0 || this.huboItems();
-    this.items.set([]);
-    this.huboItems.set(false);
-    this.cerrar();
+  const teniaItems = this.items().length > 0 || this.huboItems();
+  this.items.set([]);
+  this.huboItems.set(false);
+  this.resumenFuncion.set(null);
+  this.emailFlujo.set('');
+  this.cerrar();
 
-    if (redirigirAlHome && teniaItems) {
-      this.router.navigate(['/home']); 
-    }
+  if (redirigirAlHome && teniaItems) {
+    this.router.navigate(['/home']);
   }
+}
 
   private evaluarCarritoVacio(redirigirAlHome: boolean) {
     if (this.items().length === 0 && this.huboItems()) {
@@ -122,4 +124,15 @@ export class CarritoService {
       }
     }
   }
+
+  resumenFuncion = signal<ResumenFuncionCarrito | null>(null);
+    emailFlujo = signal<string>('');
+
+    setResumenFuncion(datos: ResumenFuncionCarrito | null) {
+      this.resumenFuncion.set(datos);
+    }
+
+    setEmailFlujo(email: string) {
+      this.emailFlujo.set(email.trim());
+    }
 }

@@ -7,7 +7,7 @@ import ComboProducto from '../../../interfaces/combos';
 import { ComboServise } from '../../../services/combo/combos';
 import { CurrencyPipe } from '@angular/common';
 import { CarritoService } from '../../../services/carrito/carrito';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Carrito } from '../../../components/ui/carrito/carrito';
 import { SoloCompra } from '../../../directives/solo-compra';
 
@@ -23,6 +23,7 @@ export class Candy {
   combo = inject(ComboServise)
   carrito = inject(CarritoService);
   private route = inject(ActivatedRoute);
+   private ruta = inject(Router);
 
   cargando = signal<boolean | null>(null)
   candy_muestra = signal<CandyProducto[]>([]);
@@ -33,6 +34,8 @@ export class Candy {
   modoCompra = computed(
     () => this.vieneEnModoCompra() || this.carrito.entradas().length > 0
   );
+
+  
 
    async ngOnInit() {
     this.route.queryParams.subscribe((params) => {
@@ -113,13 +116,18 @@ onBuscar(texto: string): void {
   }
 
   continuarCompra() {
-    this.carrito.cerrar();
-    
-    console.log('Listo para confirmar compra unificada:', {
-      funcionId: this.funcionId(),
-      items: this.carrito.items(),
-      total: this.carrito.totalGeneral(),
-    });
+  const funcionId = this.funcionId() ?? this.carrito.resumenFuncion()?.funcionId;
+  this.carrito.cerrar();
+
+  const queryParams: Record<string, string> = {
+    modoCompra: '1',
+  };
+
+  if (funcionId) {
+    queryParams['funcionId'] = funcionId;
   }
+
+  void this.ruta.navigate(['compra/resumen'], { queryParams }); 
+}
 
 }

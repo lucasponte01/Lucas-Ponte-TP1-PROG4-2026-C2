@@ -6,3 +6,12 @@ export interface ItemCarrito {
   tipo: 'entrada' | 'candy';
   detalle?: string; 
 }
+
+export interface ResumenFuncionCarrito {
+  funcionId: string;
+  peliculaId: string;
+  salaId: string;
+  peliculaNombre: string;
+  salaNombre: string;
+  horario: string;
+}

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { User } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
@@ -10,19 +10,23 @@ export class Auth {
     private _supabaseService = inject(SupabaseService);
     private router = inject(Router);
     usuarioActual = signal<User | null>(null);
+    nombre_invi = signal<string>('');
+    email_invi = signal<string>('');
 
+ 
+  emailCliente = computed(() => {
+    return this.usuarioActual()?.email ?? this.email_invi().trim();
+  });
 
-    constructor(){
-        this._supabaseService.Auth.onAuthStateChange((event , session) =>{
-            if(session?.user){
-                this.usuarioActual.set(session?.user ?? null);
-                
-            }else{
-                this.usuarioActual.set(null) ;
-                
-            }   
-        });
-    }
+  esCompraAnonima = computed(() => !this.usuarioActual());
+
+  constructor() {
+    void this.cargarUsuarioActual();
+
+    this._supabaseService.Auth.onAuthStateChange((_event, session) => {
+      this.usuarioActual.set(session?.user ?? null);
+    });
+  }
 
   verificarAccesoPelicula(restriccionEdad: number | null): boolean {
     
@@ -34,10 +38,10 @@ export class Auth {
     const fechaNacimiento = user?.user_metadata?.['fecha_nacimiento'];
 
     if (!fechaNacimiento) {
-      return false; // Si no hay fecha registrada, por seguridad bloqueamos
+      return false; 
     }
 
-    // Calculamos la edad actual del usuario
+    
     const fecha = new Date(fechaNacimiento);
     const hoy = new Date();
     let edad = hoy.getFullYear() - fecha.getFullYear();
@@ -50,17 +54,6 @@ export class Auth {
     return edad >= restriccionEdad;
   }
 
-
-  private async client_entradas_o_similar(compraId: string) {
-    try {
-      return await this._supabaseService.client
-        .from('compra_entradas')
-        .select('*')
-        .eq('compra_id', compraId);
-    } catch {
-      return { data: [] };
-    }
-  }
 
 
     public async registrar(usuario : Usuario){
@@ -160,27 +153,39 @@ export class Auth {
     return { user: data.user, tipo: tipo }; 
   }
 
-  nombre_invi = signal<string>("")
-  email_invi = signal<string>("")
 
-  logear_anonimo(nombre:string , email:string):void{
-    this.nombre_invi.set(nombre);
-    this.email_invi.set(email)
+  async logear_anonimo(nombre: string, email: string): Promise<void> {
+  const emailLimpio = email.trim();
+  const nombreLimpio = nombre.trim();
 
-    this.router.navigate(['/home'])
+  
+  if (this.usuarioActual()) {
+    this.usuarioActual.set(null);
+    await this._supabaseService.Auth.signOut();
+  }
+
+  this.nombre_invi.set(nombreLimpio);
+  this.email_invi.set(emailLimpio);
+
+  this.router.navigate(['/home']);
+}
+
+  async cargarUsuarioActual(): Promise<void> {
+    const { data } = await this._supabaseService.Auth.getUser();
+    this.usuarioActual.set(data?.user ?? null);
   }
 
 
     async cerrarSesion() {
-     const{error} = await this._supabaseService.Auth.signOut();
-    
-      this.usuarioActual.set(null);
-      this.router.navigate(['/'])
-      if(error){
-        throw new Error(
-          `Logout failed: ${error.message}`
-        );
-      }
+    const { error } = await this._supabaseService.Auth.signOut();
+    this.usuarioActual.set(null);
+    this.nombre_invi.set('');
+    this.email_invi.set('');
+    this.router.navigate(['/']);
+
+    if (error) {
+      throw new Error(`Logout failed: ${error.message}`);
+    }
   }
 }
     

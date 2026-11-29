@@ -1,0 +1,124 @@
+<section class="resumen-card">
+  <header class="resumen-header">
+    <h2 class="resumen-titulo">Resumen de Compra</h2>
+    <span class="resumen-badge">
+      {{ esAnonimo() ? 'Compra sin cuenta' : 'Cuenta registrada' }}
+    </span>
+  </header>
+
+  <div class="resumen-bloque">
+    <h3 class="resumen-subtitulo">Correo para comprobante y QR</h3>
+
+    <p class="resumen-dato">
+      <span class="resumen-clave">Gmail:</span>
+      <span class="resumen-valor">{{ emailFinal() || 'Sin correo cargado' }}</span>
+    </p>
+
+    @if (!emailValido()) {
+      <span class="resumen-error">No hay un Gmail válido cargado en el flujo.</span>
+    }
+
+    @if (esAnonimo()) {
+      <small class="resumen-ayuda">
+        Las compras sin cuenta no generan crédito en cuenta ante cancelaciones.
+      </small>
+    }
+  </div>
+
+  @if (carrito.resumenFuncion(); as fn) {
+    <div class="resumen-bloque resumen-funcion">
+      <h3 class="resumen-subtitulo">Función y sala</h3>
+      <p class="resumen-dato">
+        <span class="resumen-clave">Película:</span>
+        <span class="resumen-valor">{{ fn.peliculaNombre }}</span>
+      </p>
+      <p class="resumen-dato">
+        <span class="resumen-clave">Sala:</span>
+        <span class="resumen-valor">{{ fn.salaNombre }}</span>
+      </p>
+      <p class="resumen-dato">
+        <span class="resumen-clave">Función:</span>
+        <span class="resumen-valor">{{ fn.horario }}</span>
+      </p>
+    </div>
+  }
+
+  <div class="resumen-bloque">
+    <h3 class="resumen-subtitulo">Detalle del carrito</h3>
+
+    @if (carrito.entradas().length > 0) {
+      <div class="resumen-grupo">
+        <span class="resumen-grupo-titulo">Butacas / Entradas</span>
+        <ul class="resumen-lista">
+          @for (entrada of carrito.entradas(); track entrada.id) {
+            <li class="resumen-item">
+              <div class="resumen-item-info">
+                <span class="resumen-item-nombre">{{ entrada.nombre }}</span>
+                @if (carrito.resumenFuncion()?.salaNombre; as salaNombre) {
+                  <span class="resumen-item-meta">· {{ salaNombre }}</span>
+                } @else if (entrada.detalle) {
+                  <span class="resumen-item-meta">· {{ entrada.detalle }}</span>
+                }
+                <span class="resumen-item-meta">x{{ entrada.cantidad }}</span>
+              </div>
+              <span class="resumen-item-subtotal">
+                {{ entrada.precio * entrada.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (carrito.productosCandy().length > 0) {
+      <div class="resumen-grupo">
+        <span class="resumen-grupo-titulo">Candy Bar</span>
+        <ul class="resumen-lista">
+          @for (candy of carrito.productosCandy(); track candy.id) {
+            <li class="resumen-item">
+              <div class="resumen-item-info">
+                <span class="resumen-item-nombre">{{ candy.nombre }}</span>
+                <span class="resumen-item-meta">x{{ candy.cantidad }}</span>
+              </div>
+              <span class="resumen-item-subtotal">
+                {{ candy.precio * candy.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (carrito.cantidadTotal() === 0) {
+      <p class="resumen-vacio">No hay ítems cargados en el carrito.</p>
+    }
+  </div>
+
+  <div class="resumen-totales">
+    @if (carrito.subtotalEntradas() > 0) {
+      <div class="resumen-fila">
+        <span>Subtotal entradas</span>
+        <span>{{ carrito.subtotalEntradas() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+    }
+    @if (carrito.subtotalCandy() > 0) {
+      <div class="resumen-fila">
+        <span>Subtotal Candy Bar</span>
+        <span>{{ carrito.subtotalCandy() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+    }
+    <div class="resumen-fila resumen-fila-total">
+      <span>Total</span>
+      <span>{{ carrito.totalGeneral() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="resumen-btn-confirmar"
+    [disabled]="!puedeConfirmar()"
+    (click)="Confirmar()"
+  >
+    Confirmar y generar QR
+  </button>
+</section>
