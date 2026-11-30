@@ -185,3 +185,14 @@ body {
   display: block;
 }
 
+.alert-error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: rgba(244, 27, 86, 0.16);
+  border: 1px solid #f41b56;
+  color: #fecdd3;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+

@@ -1,0 +1,62 @@
+.admin-stats {
+  padding: 20px;
+}
+
+.stats-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filtro-periodo {
+  display: flex;
+  gap: 8px;
+}
+
+.filtro-periodo button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #18181b;
+  color: #e4e4e7;
+  cursor: pointer;
+}
+
+.filtro-periodo button.activo {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
+  font-weight: 600;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.stats-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 16px;
+  color: #f4f4f5;
+}
+
+.stats-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.chart-box {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+.stats-error {
+  color: #f87171;
+}

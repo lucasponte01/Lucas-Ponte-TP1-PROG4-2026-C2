@@ -39,17 +39,30 @@
           </div>
           
           <form [formGroup]="form_crear_resena" (ngSubmit)="crear_resena_pelicula()" class="form-resena">
-            
-            <!-- Input de Estrellas con componente reutilizable -->
+           
             <div class="input-grupo-col">
-              <app-campo-input id="estrellas" label="Calificación (Estrellas 1-5)" [control]="$any(form_crear_resena.controls.estrellas)" type="number">
-                <app-error-requerido mensaje="La calificación es requerida" [errors]="form_crear_resena.controls.estrellas.errors"></app-error-requerido>
-                <app-error-minlenght mensaje="La calificación mínima es 1 estrella" [errors]="form_crear_resena.controls.estrellas.errors"></app-error-minlenght>
-                <app-error-maxlenght mensaje="La calificación máxima es 5 estrellas" [errors]="form_crear_resena.controls.estrellas.errors"></app-error-maxlenght>
-              </app-campo-input>
-            </div>
+  <app-campo-input
+    id="estrellas"
+    label="Calificación (Estrellas 1-5)"
+    [control]="$any(form_crear_resena.controls.estrellas)"
+    type="number"
+  >
+    <app-error-requerido
+      mensaje="La calificación es requerida"
+      [errors]="form_crear_resena.controls.estrellas.errors"
+    ></app-error-requerido>
 
-            <!-- Textarea de Comentario -->
+    @if (
+      form_crear_resena.controls.estrellas.invalid &&
+      (form_crear_resena.controls.estrellas.touched || form_crear_resena.controls.estrellas.dirty) &&
+      (form_crear_resena.controls.estrellas.hasError('min') || form_crear_resena.controls.estrellas.hasError('max'))
+    ) {
+      <p class="field__error" style="color: #ff5555;">Las estrellas deben estar entre 1 y 5.</p>
+    }
+  </app-campo-input>
+</div>
+
+            
             <div class="input-grupo-col textarea-group">
               <label for="comentario" class="label-comentario">Comentario</label>
               <textarea id="comentario" formControlName="comentario" rows="4" class="input input-comentario" placeholder="¿Qué te pareció la película?"></textarea>
@@ -78,8 +91,13 @@
 
           </form>
         </div>
-
+          
       </div>
+      @if (err()) {
+            <div class="alert-error" role="alert">
+              <span>{{ err() }}</span>
+            </div>
+          }
     } @else {
       <p class="mensaje-cargando">Cargando información de la película...</p>
     }

@@ -61,6 +61,12 @@ export const routes: Routes = [
         path: 'compra/resumen',
         loadComponent: () => import('./pages/resumen/resumen_compra').then(m => m.Resumen_compra),
         canActivate: [authGuard]
+    },
+    {
+        path:'perfil',
+        loadComponent: () => import('./pages/mi-perfil/mi-perfil').then(m => m.MiPerfil),
+        canActivate: [authGuard]
     }
     
+
 ];

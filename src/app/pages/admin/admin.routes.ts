@@ -28,4 +28,10 @@ export const instalarroute: Route[] = [
     canActivate :[authGuard],
     data:{roles:['admin']}
   },
+  {
+    path: 'estadisticas',
+    loadComponent: () => import('./estadisticas/estadisticas').then(m => m.Estadisticas),
+    canActivate :[authGuard],
+    data:{roles:['admin']}
+  },
 ];

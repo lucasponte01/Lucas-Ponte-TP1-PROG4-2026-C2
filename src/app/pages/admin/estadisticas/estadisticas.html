@@ -1,0 +1,44 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<section class="admin-stats">
+  <header class="stats-header">
+    <h2>Estadísticas de ventas</h2>
+
+    <div class="filtro-periodo">
+      <button
+        type="button"
+        [class.activo]="periodo() === 'semana'"
+        (click)="cambiarPeriodo('semana')"
+      >
+        Última semana
+      </button>
+      <button
+        type="button"
+        [class.activo]="periodo() === 'mes'"
+        (click)="cambiarPeriodo('mes')"
+      >
+        Último mes
+      </button>
+    </div>
+  </header>
+
+  @if (errorMsg()) {
+    <p class="stats-error">{{ errorMsg() }}</p>
+  }
+
+  <div class="stats-grid">
+    <article class="stats-card">
+      <h3>Películas más vistas</h3>
+      <div class="chart-box">
+        <canvas #canvasPeliculas></canvas>
+      </div>
+    </article>
+
+    <article class="stats-card">
+      <h3>Candy Bar más vendido</h3>
+      <div class="chart-box">
+        <canvas #canvasCandy></canvas>
+      </div>
+    </article>
+  </div>
+</section>

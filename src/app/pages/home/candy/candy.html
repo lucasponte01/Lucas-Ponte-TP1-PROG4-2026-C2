@@ -1,4 +1,9 @@
+@if(modoCompra()){
 <app-navbar volver="compra/butacas" [volverQueryParams]="{funcionId: funcionId() }" [logo_menus]="logo_menus"></app-navbar>
+}@else {
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+}
+
 
 <main class="container">
   <app-campo-input

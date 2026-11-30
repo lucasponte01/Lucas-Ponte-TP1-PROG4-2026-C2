@@ -86,7 +86,7 @@
               <p class="error full-width-input">{{ error() }}</p>
             }
 
-            <button type="submit" class="boton_i full-width-input" [disabled]="  Guardando()">
+            <button type="submit" class="boton_i full-width-input" [disabled]="this.form_crear.invalid">
               {{ Guardando() ? 'Guardando...' : 'Crear película' }}
             </button>
           </form>

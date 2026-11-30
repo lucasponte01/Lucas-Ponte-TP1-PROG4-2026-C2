@@ -30,6 +30,8 @@ export class Resenas {
   resenas = signal<ResenasPorCrear[]>([]);
   cargando = signal<boolean>(true);
 
+  err = signal('');
+
   async ngOnInit() {
     this.route.queryParams.subscribe(async params => {
       const peliculaId = params['peliculaId'];
@@ -47,8 +49,8 @@ export class Resenas {
   });
 
   form_crear_resena = new FormGroup({
-    estrellas: new FormControl<number | null>(null, [Validators.required , Validators.minLength(1) , Validators.maxLength(5)]),
-    comentario: new FormControl<string | null>('', [Validators.required , Validators.minLength(5) , Validators.maxLength(150), Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
+    estrellas: new FormControl<number>(5, [Validators.required , Validators.min(1) , Validators.max(5)]),
+    comentario: new FormControl<string | null>('', [Validators.required , Validators.minLength(5) , Validators.maxLength(150), Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.]+$/)]),
   });
 
 
@@ -62,7 +64,7 @@ export class Resenas {
         this.resenas.set(respuesta.resenas );
 
       } catch (error) {
-        console.error('Error al cargar detalles de la película:', error);
+        this.err.set('Error al cargar detalles de la película:'+  this.extraerMensajeError(error, 'intentá nuevamente.'));
       } finally {
         this.cargando.set(false);
       }
@@ -82,9 +84,18 @@ export class Resenas {
       this.ruta.navigate(['/home']);
       await this.cargar_Datos_Pelicula(this.pelicula().id);
     } catch (error) {
-      console.error('Error al crear la reseña:', error);
+      this.err.set('Error al crear la reseña:' + this.extraerMensajeError(error, 'intentá nuevamente.'));
     } finally {
       this.cargando.set(false);
     }
   }
+
+  private extraerMensajeError(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return String((error as { message?: unknown }).message || fallback);
+  }
+  if (typeof error === 'string' && error.trim()) return error;
+  return fallback;
+}
 }

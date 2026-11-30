@@ -36,3 +36,13 @@ export  interface PeliculaPorModificar {
   generos: string[];
   imagen_url:string;
 }
+
+export interface PeliculaHistorial {
+  peliculaId: string;
+  titulo: string;
+  posterUrl: string;
+  fechaVista: string;
+  cantidadCompras: number;
+  calificacion: number | null;
+  comentario: string | null;
+}

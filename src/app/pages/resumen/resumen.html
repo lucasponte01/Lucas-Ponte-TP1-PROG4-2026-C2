@@ -116,13 +116,34 @@
       </div>
     </div>
 
+   @if (errorCompra()) {
+      <p class="resumen-error">{{ errorCompra() }}</p>
+    }
+
+    @if (compraConfirmada(); as ok) {
+      <div class="resumen-bloque">
+        <h3 class="resumen-subtitulo">¡Compra confirmada!</h3>
+        <p class="resumen-dato">
+          <span class="resumen-clave">Comprobante:</span>
+          <span class="resumen-valor">{{ ok.id }}</span>
+        </p>
+        <p class="resumen-dato">
+          <span class="resumen-clave">Código QR:</span>
+          <span class="resumen-valor">{{ ok.qrCodigo }}</span>
+        </p>
+        <small class="resumen-ayuda">
+          Se descargó el PDF con tu código QR para el ingreso y el Candy Bar.
+        </small>
+      </div>
+    }
+
     <button
       type="button"
       class="resumen-btn-confirmar"
       [disabled]="!puedeConfirmar()"
       (click)="Confirmar()"
     >
-      Confirmar y generar QR
+    Confirmar Compra
     </button>
   </section>
 </main>

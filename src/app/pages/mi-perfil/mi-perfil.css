@@ -1,0 +1,228 @@
+.perfil-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.perfil-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 14px;
+  padding: 20px;
+  color: #f4f4f5;
+}
+
+.perfil-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.perfil-header h1,
+.perfil-aviso h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+}
+
+.perfil-correo {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 0.95rem;
+}
+
+.perfil-badge-total {
+  background: #27272a;
+  color: #e4e4e7;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.mis-peliculas h2 {
+  margin: 0 0 16px;
+  font-size: 1.3rem;
+  color: #f4f4f5;
+}
+
+.peliculas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.pelicula-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #f4f4f5;
+}
+
+.poster-wrap {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  background: #09090b;
+  overflow: hidden;
+}
+
+.pelicula-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pelicula-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.pelicula-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.pelicula-fecha {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 0.88rem;
+}
+
+.calificacion-box {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #27272a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calificacion-label {
+  font-size: 0.82rem;
+  color: #d4d4d8;
+}
+
+.estrellas-row {
+  display: flex;
+  gap: 4px;
+}
+
+.estrella-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+  color: #52525b;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.estrella-btn:hover:not(:disabled),
+.estrella-btn.activa {
+  color: #facc15;
+}
+
+.estrella-btn:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+.estrella-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calificacion-texto {
+  font-size: 0.82rem;
+  color: #a1a1aa;
+}
+
+.btn-accion {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #e11d48;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.mensaje-error {
+  color: #f87171;
+  margin-bottom: 12px;
+}
+
+.mensaje-estado {
+  color: #a1a1aa;
+}
+
+.perfil-vacio {
+  text-align: center;
+}
+
+.resena-box {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #27272a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.estrellas-display {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.estrella-icono {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: #52525b;
+}
+
+.estrella-icono.activa {
+  color: #facc15;
+}
+
+.calificacion-num {
+  margin-left: 6px;
+  font-size: 0.82rem;
+  color: #a1a1aa;
+}
+
+.resena-comentario {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #d4d4d8;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.sin-resena {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #71717a;
+}
+
+.link-resenar {
+  font-size: 0.82rem;
+  color: #fb7185;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.link-resenar:hover {
+  text-decoration: underline;
+}

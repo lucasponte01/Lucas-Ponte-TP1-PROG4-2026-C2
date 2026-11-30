@@ -1,0 +1,76 @@
+<app-navbar volver="home" [logo_menus]="logo_menus"></app-navbar>
+
+<main class="perfil-container">
+  @if (!usuario()) {
+    <section class="perfil-card perfil-aviso">
+      <h1>Mi Perfil</h1>
+      <p>Iniciá sesión con tu cuenta para ver tu historial de películas y tus reseñas.</p>
+      <a class="btn-accion" routerLink="/login">Iniciar sesión</a>
+    </section>
+  } @else {
+    <section class="perfil-header perfil-card">
+      <div>
+        <h1>Mi Perfil</h1>
+        <p class="perfil-correo">{{ usuario()?.email }}</p>
+      </div>
+      <span class="perfil-badge-total">{{ peliculas().length }} películas</span>
+    </section>
+
+    <section class="mis-peliculas">
+      <h2>Mis películas</h2>
+
+      @if (errorMsg()) {
+        <p class="mensaje-error">{{ errorMsg() }}</p>
+      }
+
+      @if (cargando()) {
+        <p class="mensaje-estado">Cargando historial...</p>
+      } @else if (peliculas().length === 0) {
+        <div class="perfil-vacio perfil-card">
+          <p>Todavía no tenés películas compradas en tu cuenta.</p>
+          <a class="btn-accion" routerLink="/home">Explorar cartelera</a>
+        </div>
+      } @else {
+        <div class="peliculas-grid">
+          @for (peli of peliculas(); track peli.peliculaId) {
+            <article class="pelicula-card">
+              <div class="poster-wrap">
+                <img
+                  class="pelicula-poster"
+                  [src]="peli.posterUrl"
+                  [alt]="peli.titulo"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="pelicula-body">
+                <h3 class="pelicula-titulo">{{ peli.titulo }}</h3>
+                <p class="pelicula-fecha">
+                  Fecha: {{ peli.fechaVista | date: 'dd/MM/yyyy' }}
+                </p>
+
+                <div class="resena-box">
+                  @if (peli.calificacion !== null) {
+                    <div class="estrellas-display" [attr.aria-label]="'Calificación: ' + peli.calificacion + ' de 5'">
+                      @for (estrella of estrellas; track estrella) {
+                        <span class="estrella-icono" [class.activa]="peli.calificacion >= estrella">★</span>
+                      }
+                      <span class="calificacion-num">{{ peli.calificacion }}/5</span>
+                    </div>
+
+                    @if (peli.comentario) {
+                      <p class="resena-comentario">"{{ peli.comentario }}"</p>
+                    }
+                  } @else {
+                    <p class="sin-resena">Sin reseña todavía</p>
+                    
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -8,6 +8,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Butacas } from '../butacas/butacas';
 import { ButacaService } from '../../services/butacas/butacas';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
+import { CompraService } from '../../services/compra/compras';
 
 @Component({
   imports: [CurrencyPipe, NavbarComponent],
@@ -21,12 +22,15 @@ export class Resumen_compra {
   auth = inject(Auth);
   private route = inject(ActivatedRoute);
   private butacasService = inject(ButacaService);
+  private compraService = inject(CompraService);
 
   confirmar = output<{ email: string; esAnonimo: boolean; usuarioId: string | null }>();
   estadoCambio = output<EstadoResumenCompra>();
   
   funcionvolver = signal<string | null>(null);
   intentoConfirmar = signal<boolean>(false);
+  errorCompra = signal<string | null>(null);
+  compraConfirmada = signal<{ id: string; qrCodigo: string } | null>(null);
 
   usuarioId = computed(() => this.auth.usuarioActual()?.id ?? null);
   esAnonimo = computed(() => !this.usuarioId());
@@ -88,14 +92,46 @@ export class Resumen_compra {
     }
   }
 
-  Confirmar() {
+  async Confirmar() {
     this.intentoConfirmar.set(true);
+    this.errorCompra.set(null);
+
     if (!this.puedeConfirmar()) return;
 
-    this.confirmar.emit({
-      email: this.emailFinal(),
-      esAnonimo: this.esAnonimo(),
-      usuarioId: this.usuarioId(),
-    });
+    const fn = this.carrito.resumenFuncion();
+    const total = this.carrito.totalGeneral();
+
+    try {
+
+      const compra = await this.compraService.finalizarCompra({
+        usuarioId: this.usuarioId(),
+        emailContacto: this.emailFinal(),
+        peliculaId: fn?.peliculaId ?? '',
+        funcionId: fn?.funcionId ?? '',
+        salaId: fn?.salaId ?? '',
+        peliculaNombre: fn?.peliculaNombre ?? 'Película',
+        salaNombre: fn?.salaNombre ?? 'Sala',
+        horarioTexto: fn?.horario ?? 'Horario a confirmar',
+        totalPagadoDinero: total,
+        totalPagadoPuntos: 0,
+        estadoPago: 'pagado',
+      });
+
+      this.compraConfirmada.set({
+        id: compra.id,
+        qrCodigo: compra.qr_codigo,
+      });
+
+      this.confirmar.emit({
+        email: this.emailFinal(),
+        esAnonimo: this.esAnonimo(),
+        usuarioId: this.usuarioId(),
+      });
+
+      this.carrito.limpiar(false);
+    } catch (err) {
+      console.error('Error al confirmar la compra:', err);
+      this.errorCompra.set('No se pudo registrar la compra. Revisá la conexión e intentá de nuevo.');
+    } 
   }
 }

@@ -45,13 +45,13 @@ export class PeliculasAdmin {
     }
 //crear peliculas
     form_crear = this.fb.group({
-    nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
-    sinopsis: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(1000) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
+    nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
+    sinopsis: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(1000) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
     duracion_min: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(500) , Validators.pattern(/^[0-9]+$/)]),
     restriccion_edad: new FormControl<number | null>(null),
     fecha_estreno: new FormControl('', [Validators.required, dateValidator , fechaFuturaValidator]),
     preventa_pct_descuento: new FormControl<number | null>(null , [Validators.min(0), Validators.max(100) , Validators.pattern(/^[0-9]+$/)]),
-    generos: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s,]+$/)]),
+    generos: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
     foto: new FormControl<File | null>(null, [Validators.required])
   });
 
@@ -63,6 +63,10 @@ export class PeliculasAdmin {
   }
 
   async crear_pelicula(): Promise<void> {
+    if (this.form_crear.invalid) {
+      this.error.set('Revisá los campos marcados en rojo antes de guardar.');
+      return;
+    }
     this.error.set('');
    
     this.Guardando.set(true);
@@ -140,13 +144,13 @@ export class PeliculasAdmin {
 
     form_edicion = new FormGroup({
         id: new FormControl('', [Validators.required]),
-        nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
-        sinopsis: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(1000) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
+        nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
+        sinopsis: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(1000) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
         duracion_min: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(500) , Validators.pattern(/^[0-9]+$/)]),
         restriccion_edad: new FormControl<number | null>(null),
         fecha_estreno: new FormControl('', [Validators.required, dateValidator , fechaFuturaValidator]),
         preventa_pct_descuento: new FormControl<number | null>(null , [Validators.min(0), Validators.max(100) , Validators.pattern(/^[0-9]+$/)]),
-        generos: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s,]+$/)]),
+        generos: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),
         imagen_url: new FormControl<File | string | null>(null)
     });
 
@@ -178,7 +182,6 @@ export class PeliculasAdmin {
   }
 
     async modificar_pelicula(): Promise<void> {
-      console.log("1. ¡Entró a modificar_pelicula!");
       this.error.set('');
       if (this.form_edicion.invalid) return;
       
