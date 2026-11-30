@@ -10,9 +10,10 @@ import { CarritoService } from '../../../services/carrito/carrito';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Carrito } from '../../../components/ui/carrito/carrito';
 import { SoloCompra } from '../../../directives/solo-compra';
+import { ResaltarComboDirective } from '../../../directives/resaltar-combo';
 
 @Component({
-  imports: [NavbarComponent, CampoInput, CurrencyPipe, Carrito , SoloCompra],
+  imports: [NavbarComponent, CampoInput, CurrencyPipe, Carrito , SoloCompra , ResaltarComboDirective],
   selector: 'app-candy',
   styleUrl: './candy.css',
   templateUrl: './candy.html',
@@ -35,8 +36,12 @@ export class Candy {
     () => this.vieneEnModoCompra() || this.carrito.entradas().length > 0
   );
 
+  combosActivos = computed(() => {
+    return this.combo_muestra()
+      .filter((c) => c.activo !== false)
+      .sort((a, b) => Number(Boolean(b.destacado)) - Number(Boolean(a.destacado)));
+  });
   
-
    async ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       this.funcionId.set(params['funcionId'] ?? null);

@@ -1,10 +1,10 @@
 <header class="navbar navbar-top">
- 
-  <button class="btn_nav btn_secundario" (click)="volver()">Volver</button>
-
+  @if (router.url !== '/home') {
+    <button class="btn_nav btn_secundario" (click)="volver_ruta()">Volver</button>
+  }
 
   <div class="logo-container">
-   <a routerLink="/home"><img class="logo" [src]="logo_menus" alt="logo"></a>
+   <a routerLink="/home" (click)="url_foto()"><img class="logo" [src]="logo_menus" alt="logo" ></a>
   </div>
 
   <button class="btn_nav btn_secundario" (click)="cerrar_sesion()">Cerrar sesión</button>

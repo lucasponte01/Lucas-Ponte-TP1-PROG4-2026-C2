@@ -8,6 +8,8 @@ import { ErrorRequerido } from '../../../components/ui/error-requerido/error-req
 import { ErrorMinlenght } from '../../../components/ui/error-minlenght/error-minlenght';
 import { ErrorMaxlenght } from '../../../components/ui/error-maxlenght/error-maxlenght';
 import { ErrorPattern } from '../../../components/ui/error-pattern/error-pattern';
+import { ComboServise } from '../../../services/combo/combos';
+import ComboProducto, { ComboPorCrear } from '../../../interfaces/combos';
 
 @Component({
   imports: [ReactiveFormsModule, NavbarComponent, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, ErrorPattern],
@@ -30,12 +32,15 @@ export class Candy {
 
   async ngOnInit() {
     await this.cargarProductos();
+
   }
 
   cambiarVista(vista: string) {
     this.vistaActiva.set(vista);
     this.cargarProductos();
-   
+      if (vista === 'combo/desactivar o activar') {
+      this.cargarCombosAdmin();
+    }
   }
 
   async cargarProductos() {
@@ -196,9 +201,94 @@ export class Candy {
       console.error('Error al eliminar producto:', error);
       
     } 
-  
-  
   }
+
+  //parte combo 
+  private combo = inject(ComboServise);
+
+    combosListados = signal<ComboProducto[]>([]);
+
+    async cargarCombosAdmin() {
+      try {
+        
+        const data = await this.combo.obtenerCombos(); 
+        this.combosListados.set(data);
+      } catch (error) {
+        console.error('Error al cargar combos para administración:', error);
+      }
+    }
+
+  //crear combo 
+    formCombo = new FormGroup({
+      nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
+      descripcion: new FormControl('', [Validators.required, Validators.maxLength(100)]),
+      precio: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(100000)]),
+      productos_ids: new FormControl<string[]>([], [Validators.required, Validators.minLength(1)]), 
+      foto: new FormControl<File | null>(null),
+      destacado: new FormControl<boolean>(false)
+  });
+
+  cargarImagenCombo(evento: Event) {
+    const elemento = evento.target as HTMLInputElement;
+    if (elemento.files && elemento.files.length > 0) {
+      this.formCombo.controls.foto.setValue(elemento.files[0]);
+    }
+  }
+
+  ProductoSeleccionado(idProducto: string) {
+  const actual = this.formCombo.controls.productos_ids.value ?? [];
+  const actualizado = actual.includes(idProducto)
+    ? actual.filter((id) => id !== idProducto)
+    : [...actual, idProducto];
+
+  this.formCombo.controls.productos_ids.setValue(actualizado);
+}
+
+  async crearCombo() {
+    try {
+      const formValues = this.formCombo.value;
+      let urlFoto = '';
+
+      
+      if (formValues.foto instanceof File) {
+        const subida = await this.candyService.subirArchivo(formValues.foto);
+        if (!subida) {
+          
+          return;
+        }
+        urlFoto = subida;
+      }
+
+      const nuevoCombo: ComboPorCrear = {
+        nombre: this.formCombo.value.nombre!,
+        descripcion: this.formCombo.value.descripcion!,
+        precio: this.formCombo.value.precio!,
+        productos_ids: this.formCombo.value.productos_ids!,
+        foto: urlFoto as string,
+        destacado: this.formCombo.value.destacado ?? false
+      };
+
+      await this.combo.crearCombo(nuevoCombo);
+      console.log('¡Combo creado con éxito!');
+      this.formCombo.reset()
+    } catch (err) {
+      console.error('Error al crear el combo:', err);
+    }
+  }
+
+  async cambiarEstado(idCombo: string, activo: boolean) {
+    try {
+      if (activo) {
+        await this.combo.desactivarCombo(idCombo);
+      } else {
+        await this.combo.ActivarCombo(idCombo);
+      }
+      this.cargarCombosAdmin(); 
+    } catch (error) {
+      console.error('No se pudo cambiar el estado del combo.');
+    } 
+  }
+
 }
 
 

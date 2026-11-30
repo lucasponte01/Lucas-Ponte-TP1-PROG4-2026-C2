@@ -37,6 +37,12 @@ export class Home {
   // Señal que define si el usuario conectado es admin
   esAdmin = signal<boolean>(false); 
 
+   //modal edad
+  modalEdadAbierto = signal(false);
+  edadBloqueada = signal<number | null>(null);
+  nombrePeliculaBloqueada = signal<string>('');
+
+
   PeliculasFiltrados = computed(() => {
     const texto = this.textoBusqueda().trim().toLowerCase();
     const resultado: Pelicula[] = [];
@@ -106,21 +112,25 @@ export class Home {
     this.funciones.set(await this.funcion.mostrar_funcion());
   }
 
-   verDetallePelicula(pelicula: any) {
-   
+  verDetallePelicula(pelicula: any) {
     const tienePermiso = this.auth.verificarAccesoPelicula(pelicula.restriccion_edad);
-      console.log("¿Tiene acceso?", tienePermiso);
+    console.log('¿Tiene acceso?', tienePermiso);
+
     if (tienePermiso) {
-      this.route.navigate(['compra/funciones'], { 
-        queryParams: { peliculaId: pelicula.id } 
+      this.route.navigate(['compra/funciones'], {
+        queryParams: { peliculaId: pelicula.id },
       });
     } else {
-      if (pelicula.restriccion_edad == 16){
-        alert(`Contenido restringido: Esta película es clasificación +${pelicula.restriccion_edad}. No cumples con la edad requerida.`);
-      }else if (pelicula.restriccion_edad == 18){
-        alert(`Contenido restringido: Esta película es clasificación +${pelicula.restriccion_edad}. Solo pueder asistir un adulto.`);
-      }
+      this.edadBloqueada.set(pelicula.restriccion_edad ?? 18);
+      this.nombrePeliculaBloqueada.set(pelicula.nombre ?? '');
+      this.modalEdadAbierto.set(true);
     }
+  }
+
+  cerrarModalEdad() {
+    this.modalEdadAbierto.set(false);
+    this.edadBloqueada.set(null);
+    this.nombrePeliculaBloqueada.set('');
   }
 
 

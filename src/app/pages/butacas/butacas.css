@@ -185,3 +185,104 @@ h2 {
   margin-top: 50px;
   font-style: italic;
 }
+
+/* modal butaca vip */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 31, 36, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.modal-card {
+  background-color: #162d33;
+  color: #ffffff;
+  border: 1px solid #427C8E;
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  animation: modalFadeIn 0.16s ease-out;
+}
+
+.modal-titulo {
+  margin: 0 0 10px;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #41BFAD;
+}
+
+.modal-texto {
+  margin: 0 0 22px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.modal-texto strong {
+  color: #D08E78;
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-modal-aceptar {
+  background-color: #41BFAD;
+  color: #1a3036;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.btn-modal-aceptar:hover {
+  filter: brightness(1.08);
+}
+
+.btn-modal-aceptar:active {
+  transform: scale(0.98);
+}
+
+.btn-modal-secundario {
+  background-color: transparent;
+  color: #e2e8f0;
+  border: 1px solid #427C8E;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-modal-secundario:hover {
+  background-color: rgba(65, 191, 173, 0.12);
+  color: #ffffff;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

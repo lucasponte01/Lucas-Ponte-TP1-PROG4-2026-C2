@@ -1,64 +1,85 @@
-<body class="body">
-  <app-navbar [logo_menus]="logo_menus"></app-navbar>
+<app-navbar
+  volver="/compra/funciones"
+  [volverQueryParams]="{ peliculaId: peliculaIdParaVolver() }"
+  [logo_menus]="logo_menus"
+></app-navbar>
 
-  <div class="container">
-    
-      <h2>Seleccioná tus Butacas</h2>
+<div class="container">
+  <h2>Seleccioná tus Butacas</h2>
 
-    @if (cargando()) {
-      <p class="mensaje-cargando">Cargando mapa de la sala...</p>
-    } @else {
-      <div class="sala-cine">
-        
-        <div class="pantalla-cine">PANTALLA</div>
+  @if (cargando()) {
+    <p class="mensaje-cargando">Cargando mapa de la sala...</p>
+  } @else {
+    <div class="sala-cine">
+      <div class="pantalla-cine">PANTALLA</div>
 
-       
-         <div class="mapa-butacas">
-            @for (grupo of filasConButacas(); track grupo.fila) {
-                <div class="fila-asientos">
-                <span class="letra-fila">{{ grupo.fila }}</span>
-                
-                <div class="asientos-grid">
-                    @for (butaca of grupo.butacas; track butaca.id) {
-                    <button 
-                        type="button"
-                        class="asiento"
-                        [class.es-vip]="butaca.tipo === 'vip'"
-                        [class.es-discapacidad]="butaca.tipo === 'accesible'"
-                        [class.ocupada]="estaOcupada(butaca.id)"
-                        [class.seleccionada]="estaSeleccionada(butaca.id)"
-                        [disabled]="estaOcupada(butaca.id)"
-                        (click)="Seleccionar(butaca)">
-                        {{ butaca.numero }}
-                    </button>
-                    }
-                </div>
-                  <span class="letra-fila">{{ grupo.fila }}</span>
-                </div>
-            }
+      <div class="mapa-butacas">
+        @for (grupo of filasConButacas(); track grupo.fila) {
+          <div class="fila-asientos">
+            <span class="letra-fila">{{ grupo.fila }}</span>
+
+            <div class="asientos-grid">
+              @for (butaca of grupo.butacas; track butaca.id) {
+                <button
+                  type="button"
+                  class="asiento"
+                  [class.es-vip]="butaca.tipo === 'vip'"
+                  [class.es-discapacidad]="butaca.tipo === 'accesible'"
+                  [class.ocupada]="estaOcupada(butaca.id)"
+                  [class.seleccionada]="estaSeleccionada(butaca.id)"
+                  [disabled]="estaOcupada(butaca.id)"
+                  (click)="Seleccionar(butaca)">
+                  {{ butaca.numero }}
+                </button>
+              }
             </div>
 
-        
-        <div class="leyenda">
-          <div class="item-leyenda"><span class="asiento"></span> Libre</div>
-          <div class="item-leyenda"><span class="asiento seleccionada"></span> Seleccionada</div>
-          <div class="item-leyenda"><span class="asiento ocupada"></span> Ocupada</div>
-          <div class="item-leyenda"><span class="asiento es-vip"></span> VIP</div>
-          <div class="item-leyenda"><span class="asiento es-discapacidad"></span> Accesible</div>
-        </div>
+            <span class="letra-fila">{{ grupo.fila }}</span>
+          </div>
+        }
+      </div>
 
-        
-        @if (carritoService.cantidadTotal() > 0) {
+      <div class="leyenda">
+        <div class="item-leyenda"><span class="asiento"></span> Libre</div>
+        <div class="item-leyenda"><span class="asiento seleccionada"></span> Seleccionada</div>
+        <div class="item-leyenda"><span class="asiento ocupada"></span> Ocupada</div>
+        <div class="item-leyenda"><span class="asiento es-vip"></span> VIP</div>
+        <div class="item-leyenda"><span class="asiento es-discapacidad"></span> Accesible</div>
+      </div>
+
+      @if (carritoService.cantidadTotal() > 0) {
         <button type="button" class="btn-elegir-butacas" (click)="carritoService.abrir()">
           Carrito ({{ carritoService.cantidadTotal() }})
         </button>
       }
     </div>
-    }
-  </div>
+  }
+</div>
 
-  <app-carrito
-    textoContinuar="Ir a Candy Bar"
-    (continuar)="Candy_Carrito()"
-  ></app-carrito>
-</body>
+<app-carrito
+  textoContinuar="Ir a Candy Bar"
+  (continuar)="Candy_Carrito()"
+></app-carrito>
+
+@if (modalVipAbierto()) {
+  <div class="modal-backdrop" (click)="cancelarButacaVip()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h3 class="modal-titulo">Asiento VIP</h3>
+      <p class="modal-texto">
+        Estás seleccionando una butaca <strong>VIP</strong>
+        @if (butacaVipPendiente(); as b) {
+          (Fila <strong>{{ b.fila }}</strong> · Asiento <strong>{{ b.numero }}</strong>)
+        }
+        con costo diferencial. ¿Deseás continuar?
+      </p>
+      <div class="modal-acciones">
+        <button type="button" class="btn-modal-secundario" (click)="cancelarButacaVip()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-modal-aceptar" (click)="confirmarButacaVip()">
+          Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+}

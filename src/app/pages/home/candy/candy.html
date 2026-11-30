@@ -1,4 +1,4 @@
-<app-navbar [logo_menus]="logo_menus"></app-navbar>
+<app-navbar volver="compra/butacas" [volverQueryParams]="{funcionId: funcionId() }" [logo_menus]="logo_menus"></app-navbar>
 
 <main class="container">
   <app-campo-input
@@ -11,10 +11,10 @@
     <h2>Combos Especiales</h2>
   </div>
 
-  @if (combo_muestra().length > 0) {
+  @if (combosActivos().length > 0) {
     <div class="candy-grid">
-      @for (combo of combo_muestra(); track combo.id) {
-        <article class="candy-card">
+      @for (combo of combosActivos(); track combo.id) {
+        <article class="candy-card" [appResaltarCombo]="combo.destacado">
           <div class="candy-imagen-box">
             <img [src]="combo.foto" [alt]="combo.nombre" />
             @if (combo.destacado) {

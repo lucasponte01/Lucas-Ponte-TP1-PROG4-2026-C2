@@ -25,9 +25,15 @@ export class Butacas {
   filasConButacas = signal<{ fila: string; butacas: Butaca[] }[]>([]);
   butacasOcupadasIds = this.butacaService.butacasOcupadasIds;
 
+  peliculaIdParaVolver = signal<string | null>(null);
+
   butacasSeleccionadasIds = computed(() =>
     this.carritoService.entradas().map((item) => item.id)
   );
+
+  //modal vip
+  modalVipAbierto = signal(false);
+  butacaVipPendiente = signal<Butaca | null>(null);
 
   async ngOnInit() {
     this.route.queryParams.subscribe(async (params) => {
@@ -41,9 +47,13 @@ export class Butacas {
   async cargarDatos(funcionId: string) {
     try {
       this.cargando.set(true);
+      this.peliculaIdParaVolver.set(null);
 
       const funcion = await this.butacaService.mostrar_funcion_y_butacas(funcionId);
       this.funcionActual.set(funcion);
+
+      const peliId = funcion?.pelicula_id ?? funcion?.pelicula?.id ?? null;
+      this.peliculaIdParaVolver.set(peliId);
 
       const butacasSala = await this.butacaService.mostrar_por_sala(funcion.sala_id);
       const ocupadas = await this.butacaService.mostrar_ocupadas(funcionId);
@@ -82,18 +92,34 @@ export class Butacas {
   }
 
   Seleccionar(butaca: Butaca) {
-    if (this.butacasOcupadasIds().includes(butaca.id)) return;
+  if (this.butacasOcupadasIds().includes(butaca.id)) return;
 
-    if (butaca.tipo === 'vip') {
-      const confirmar = window.confirm(
-        'Estás seleccionando una butaca VIP con costo diferencial. ¿Deseás continuar?'
-      );
-      if (!confirmar) return;
+  const yaEstaSeleccionada = this.estaSeleccionada(butaca.id);
+
+  // Solo pedimos confirmación al seleccionar una butaca VIP (no al quitarla)
+  if (!yaEstaSeleccionada && butaca.tipo === 'vip') {
+    this.butacaVipPendiente.set(butaca);
+    this.modalVipAbierto.set(true);
+    return;
+  }
+
+  this.aplicarSeleccionButaca(butaca, !yaEstaSeleccionada);
+}
+
+  confirmarButacaVip() {
+    const butaca = this.butacaVipPendiente();
+    if (butaca) {
+      this.aplicarSeleccionButaca(butaca, true);
     }
+      this.cancelarButacaVip();
+  }
 
-    const yaEstaSeleccionada = this.estaSeleccionada(butaca.id);
-    const ahoraSeleccionada = !yaEstaSeleccionada;
+  cancelarButacaVip() {
+    this.modalVipAbierto.set(false);
+    this.butacaVipPendiente.set(null);
+  }
 
+  private aplicarSeleccionButaca(butaca: Butaca, seleccionar: boolean) {
     const salaLabel = this.funcionActual()?.sala_id
       ? `Sala ${this.funcionActual().sala_id}`
       : 'Entrada';
@@ -105,7 +131,7 @@ export class Butacas {
         precio: this.obtenerPrecioButaca(butaca),
         detalle: `${salaLabel}${butaca.tipo === 'vip' ? ' · VIP' : ''}`,
       },
-      ahoraSeleccionada
+      seleccionar
     );
   }
 

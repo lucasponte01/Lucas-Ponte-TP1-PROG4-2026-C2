@@ -38,6 +38,7 @@
            <div class="input-grupo-col">
             <label for="restriccion_edad" class="label-input">Restricción de edad:</label>
             <select id="restriccion_edad" formControlName="restriccion_edad" class="input-custom">
+              <option [value]="0">0</option>
               <option [value]="13">13</option>
               <option [value]="16">16</option>
               <option [value]="18">18</option>
@@ -85,7 +86,7 @@
               <p class="error full-width-input">{{ error() }}</p>
             }
 
-            <button type="submit" class="boton_i full-width-input" [disabled]="form_crear.invalid || Guardando()">
+            <button type="submit" class="boton_i full-width-input" [disabled]="  Guardando()">
               {{ Guardando() ? 'Guardando...' : 'Crear película' }}
             </button>
           </form>
@@ -133,24 +134,23 @@
 
               <div class="input-grupo-col full-width">
                 <label class="label-input">Sinopsis:</label>
-                <textarea formControlName="sinopsis" placeholder="Sinopsis" class="input-custom textarea-custom">
-                  <app-error-requerido mensaje="La sinopsis es requerida" [errors]="form_edicion.controls.sinopsis.errors"></app-error-requerido>
-                  <app-error-minlenght mensaje="La sinopsis debe tener al menos 1 caracter" [errors]="form_edicion.controls.sinopsis.errors"></app-error-minlenght>
-                  <app-error-maxlenght mensaje="La sinopsis no puede tener más de 100 caracteres" [errors]="form_edicion.controls.sinopsis.errors"></app-error-maxlenght> 
-                  <app-error-pattern mensaje="La sinopsis solo puede contener letras, números y espacios" [errors]="form_edicion.controls.sinopsis.errors"></app-error-pattern>
-                </textarea>
+                <textarea formControlName="sinopsis" placeholder="Sinopsis" class="input-custom textarea-custom"></textarea>
+                <app-error-requerido mensaje="La sinopsis es requerida" [errors]="form_edicion.controls.sinopsis.errors"></app-error-requerido>
+                <app-error-minlenght mensaje="La sinopsis debe tener al menos 1 caracter" [errors]="form_edicion.controls.sinopsis.errors"></app-error-minlenght>
+                <app-error-maxlenght mensaje="La sinopsis no puede tener más de 1000 caracteres" [errors]="form_edicion.controls.sinopsis.errors"></app-error-maxlenght>
               </div>
 
               <div class="input-grupo-col">
                 <label for="restriccion_edad" class="label-input">Restricción de edad:</label>
                 <select id="restriccion_edad" formControlName="restriccion_edad" class="input-custom">
+                  <option [value]="0">0</option>
                   <option [value]="13">13</option>
                   <option [value]="16">16</option>
                   <option [value]="18">18</option>
                 </select>
               </div>
 
-              <!-- Fecha de estreno (Izquierda) -->
+              
               <div class="input-grupo-col">
                 <label for="fecha_estreno" class="label-input">Fecha de estreno:</label>
                 <input pInputText id="fecha_estreno" formControlName="fecha_estreno" pInputMask="99/99/9999" placeholder="DD/MM/AAAA" class="input-custom" />

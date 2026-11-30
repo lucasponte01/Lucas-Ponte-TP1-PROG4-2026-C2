@@ -7,14 +7,16 @@ import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Butacas } from '../butacas/butacas';
 import { ButacaService } from '../../services/butacas/butacas';
+import { NavbarComponent } from '../../components/ui/navbar/navbar';
 
 @Component({
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, NavbarComponent],
   selector: 'app-resumen',
   styleUrl: './resumen.css',
   templateUrl: './resumen.html',
 })
 export class Resumen_compra {
+  logo_menus = "/assets/imagenes/Gemini2.png"
   carrito = inject(CarritoService);
   auth = inject(Auth);
   private route = inject(ActivatedRoute);
@@ -22,7 +24,8 @@ export class Resumen_compra {
 
   confirmar = output<{ email: string; esAnonimo: boolean; usuarioId: string | null }>();
   estadoCambio = output<EstadoResumenCompra>();
-
+  
+  funcionvolver = signal<string | null>(null);
   intentoConfirmar = signal<boolean>(false);
 
   usuarioId = computed(() => this.auth.usuarioActual()?.id ?? null);
@@ -34,7 +37,7 @@ export class Resumen_compra {
     return (user.email ?? (user.user_metadata?.['mail'] as string | undefined) ?? '').trim();
   });
 
-  // Si está logueado usa el mail de su cuenta; si entró como invitado usa directo el que puso al entrar
+  
   emailFinal = computed(() => {
     if (!this.esAnonimo()) {
       return this.emailSesion() ?? '';
@@ -64,6 +67,7 @@ export class Resumen_compra {
 
   async ngOnInit() {
     const funcionId = this.route.snapshot.queryParamMap.get('funcionId');
+    this.funcionvolver.set(funcionId)
     if (funcionId && !this.carrito.resumenFuncion()) {
       const funcion = await this.butacasService.mostrar_funcion_y_butacas(funcionId);
       if (funcion) {

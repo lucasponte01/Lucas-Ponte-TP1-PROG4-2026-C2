@@ -10,7 +10,7 @@
       </div>
     }
 
-    <!-- Detalle de la Película -->
+    
     @if (!cargando() && pelicula()) {
       <div class="tarjeta-detalle-pelicula">
         <div class="poster-container">
@@ -102,7 +102,7 @@
       @for (funcion of funciones(); track funcion.id) {
         <article class="tarjeta-funcion">
           <div class="info-funcion">
-            <!-- Horarios: Inicio y Fin -->
+           
             <div class="contenedor-horario">
               <span class="hora-funcion">{{ funcion.inicio | date:'HH:mm' }} hs</span>
               <span class="texto-hasta">al</span>
@@ -110,7 +110,7 @@
               <span class="fecha-funcion">({{ funcion.inicio | date:'dd/MM/yyyy' }})</span>
             </div>
 
-            <!-- Etiquetas de Formato, Idioma y Preventa -->
+            
             <div class="grupo-etiquetas">
               <span class="etiqueta formato">{{ funcion.formato }}</span>
               <span class="etiqueta idioma">{{ funcion.idioma }}</span>
@@ -119,13 +119,12 @@
               }
             </div>
 
-            <!-- Sala -->
             <div class="info-sala">
               <span class="etiqueta-sala">Sala:</span>
               <span class="nombre-sala">{{ funcion.salas?.nombre || 'Sala Principal' }}</span>
             </div>
 
-            <!-- Precios (Base y VIP) -->
+            
             <div class="contenedor-precios">
               <div class="precio-item">
                 <span class="precio-label">General:</span>
@@ -147,10 +146,10 @@
   </div>
 }
 
-    <!-- Estado vacío (sin funciones) -->
+    
     @if (!cargando() && (!funciones() || funciones().length === 0)) {
       <div class="estado-vacio">
-        <div class="icono-vacio">🎬</div>
+        
         <h3>No hay funciones disponibles</h3>
         <p>Por el momento no encontramos horarios programados para esta película.</p>
       </div>

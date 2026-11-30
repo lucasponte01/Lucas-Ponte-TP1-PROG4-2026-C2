@@ -64,7 +64,7 @@ export class PeliculasAdmin {
 
   async crear_pelicula(): Promise<void> {
     this.error.set('');
-    if (this.form_crear.invalid) return;
+   
     this.Guardando.set(true);
 
     try {

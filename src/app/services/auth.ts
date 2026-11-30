@@ -4,10 +4,12 @@ import { User } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
 import Usuario from '../interfaces/usuario';
 import { parseDate, toISODateOnly } from '../utils/parse_date';
+import { CarritoService } from './carrito/carrito';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
     private _supabaseService = inject(SupabaseService);
+    private carritoService = inject(CarritoService);
     private router = inject(Router);
     usuarioActual = signal<User | null>(null);
     nombre_invi = signal<string>('');
@@ -20,6 +22,7 @@ export class Auth {
 
   esCompraAnonima = computed(() => !this.usuarioActual());
 
+ 
   constructor() {
     void this.cargarUsuarioActual();
 
@@ -29,28 +32,27 @@ export class Auth {
   }
 
   verificarAccesoPelicula(restriccionEdad: number | null): boolean {
-    
     if (!restriccionEdad || restriccionEdad === 0) {
-      return true; 
+      return true;
     }
 
     const user = this.usuarioActual();
     const fechaNacimiento = user?.user_metadata?.['fecha_nacimiento'];
 
     if (!fechaNacimiento) {
-      return false; 
+      return restriccionEdad < 18;
     }
 
-    
     const fecha = new Date(fechaNacimiento);
     const hoy = new Date();
     let edad = hoy.getFullYear() - fecha.getFullYear();
-    const noCumplio = hoy.getMonth() < fecha.getMonth() || (hoy.getMonth() === fecha.getMonth() && hoy.getDate() < fecha.getDate());
+    const noCumplio =
+      hoy.getMonth() < fecha.getMonth() ||
+      (hoy.getMonth() === fecha.getMonth() && hoy.getDate() < fecha.getDate());
     if (noCumplio) edad--;
 
-    console.log("Edad del usuario:", edad, "Edad mínima requerida:", restriccionEdad);
+    console.log('Edad del usuario:', edad, 'Edad mínima requerida:', restriccionEdad);
 
-   
     return edad >= restriccionEdad;
   }
 
@@ -181,6 +183,7 @@ export class Auth {
     this.usuarioActual.set(null);
     this.nombre_invi.set('');
     this.email_invi.set('');
+    this.carritoService.limpiar();
     this.router.navigate(['/']);
 
     if (error) {

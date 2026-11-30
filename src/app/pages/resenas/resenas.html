@@ -1,11 +1,11 @@
 <body class="body">
-  <app-navbar [logo_menus]="logo_menus"></app-navbar>
+  <app-navbar volver="/compra/funciones" [volverQueryParams]="{ peliculaId: pelicula().id }"  [logo_menus]="logo_menus"></app-navbar>
 
   <div class="container">
     @if (pelicula()) {
       <div class="movie-detail-main-card">
         
-        <!-- Columna Izquierda: Imagen y Detalle de la Película -->
+        
         <div class="detail-left-section">
           <div class="detail-image-container">
             <img [src]="pelicula().imagen_url" [alt]="pelicula().nombre" />
