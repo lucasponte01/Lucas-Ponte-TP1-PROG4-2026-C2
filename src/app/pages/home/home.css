@@ -379,3 +379,285 @@ body {
     transform: translateY(0) scale(1);
   }
 }
+
+.top-contenedor-card {
+  margin: 24px 0;
+  padding: 22px;
+  border-radius: 18px;
+  background-color: #16333a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.top-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.badge-top {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: #D08E78;
+  color: #ffffff;
+}
+
+.top-cards-fila {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.top-mini-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: #255863;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.top-puesto {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background-color: #D08E78;
+  color: #ffffff;
+}
+
+.top-mini-poster {
+  width: 82px;
+  height: 118px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.top-mini-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.top-mini-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.top-meta {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: rgba(20, 184, 166, 0.22);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.3);
+}
+
+.estado-texto {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .top-cards-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+.proximamente-section {
+  background: #16333a;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  color: #f8fafc;
+}
+
+.proximamente-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.proximo-card {
+  background: #255863;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.proximo-poster {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.proximo-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.fecha-badge {
+  align-self: flex-start;
+  background: #16333a;
+  color: #14b8a6;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.btn-alerta {
+  margin-top: auto;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #D08E78;
+  color: #ffffff;
+}
+
+.btn-alerta.activa {
+  background: #14b8a6;
+  color: #0b1d22;
+}
+
+.btn-alerta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.alerta-aviso {
+  background: #f41b56;
+  border: 1px solid #14b8a6;
+  color: #e2e8f0;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.alerta-aviso.error {
+  background: rgba(244, 27, 86, 0.18);
+  border-color: #f41b56;
+  color: #fecdd3;
+}
+
+.proximamente-section {
+  margin-top: 2rem;
+  padding: 1.75rem 2rem;
+  border-radius: 18px;
+  background: rgba(14, 42, 48, 0.72);
+  border: 1px solid rgba(110, 231, 183, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.proximamente-section h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.alerta-aviso {
+  margin: 0 0 1.15rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+  font-size: 0.92rem;
+}
+
+.proximamente-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.1rem;
+}
+
+.card-proximo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(10, 29, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-proximo:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.card-proximo h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.card-proximo p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.card-proximo button {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.55rem 1.15rem;
+  border: none;
+  border-radius: 8px;
+  background: #4fd1b5;
+  color: #062421;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+}
+
+.card-proximo button:hover {
+  background: #67e3c8;
+}
+
+.card-proximo button:active {
+  transform: scale(0.97);
+}

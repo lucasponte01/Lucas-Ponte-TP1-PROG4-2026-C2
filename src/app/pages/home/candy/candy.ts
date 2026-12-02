@@ -135,4 +135,6 @@ onBuscar(texto: string): void {
   void this.ruta.navigate(['compra/resumen'], { queryParams }); 
 }
 
+
+
 }

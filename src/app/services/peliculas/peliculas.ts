@@ -94,5 +94,69 @@ export class PeliculaService {
         console.log(data,error);
     }
 
+    //seccion de proximamente 
+    async obtenerPeliculasConAlerta(usuarioId: string): Promise<string[]> {
+    const { data, error } = await this.sup.client
+      .from('alertas_estreno')
+      .select('pelicula_id')
+      .eq('usuario_id', usuarioId);
+
+    if (error) throw error;
+    return (data ?? []).map((r) => String(r.pelicula_id));
+  }
+
+  async pelicula_activa(): Promise<string[]> {
+    const { data, error } = await this.sup.client
+            .from('alertas_estreno')
+            .select('pelicula_id')
+            .eq('notificado', true); 
+
+        if (error) throw error;
+
+        return Array.from(new Set((data ?? []).map((r) => String(r.pelicula_id))));
+    }
+
+  async cambiarEstadoAlerta(peliculaId: string, activar: boolean): Promise<boolean> {
+    const { data, error } = await this.sup.client.functions.invoke('notify_estreno', {
+      body: {
+        accion: activar ? 'activar' : 'desactivar',
+        pelicula_id: peliculaId,
+      },
+    });
+
+    if (error) throw error;
+    return Boolean(data?.activa);
+  }
+
+  async notificarVentaHabilitada(peliculaId: string): Promise<number> {
+    const { data, error } = await this.sup.client.functions.invoke('notify_estreno', {
+      body: {
+        accion: 'notificar_estreno',
+        pelicula_id: peliculaId,
+      },
+    });
+
+    if (error) throw error;
+    return Number(data?.notificados ?? 0);
+  }
+
+  async obtenerEstadoNotificadoPorPelicula(): Promise<Record<string, boolean>> {
+    const { data, error } = await this.sup.client
+        .from('alertas_estreno')
+        .select('pelicula_id, notificado');
+
+    if (error) throw error;
+
+    const estadoPorPelicula: Record<string, boolean> = {};
+    for (const fila of data ?? []) {
+        const id = String(fila.pelicula_id);
+        // Si alguna alerta ya fue notificada, queda en true
+        estadoPorPelicula[id] = Boolean(estadoPorPelicula[id]) || Boolean(fila.notificado);
+    }
+
+    return estadoPorPelicula;
+    }
+
+  
 }    
 

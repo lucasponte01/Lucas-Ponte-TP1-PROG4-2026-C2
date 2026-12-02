@@ -14,7 +14,7 @@ import { ErrorMaxlenght } from '../../components/ui/error-maxlenght/error-maxlen
 import { ErrorPattern } from '../../components/ui/error-pattern/error-pattern';
 
 @Component({
-  imports: [NavbarComponent, MinAHsPipe, ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, ErrorPattern],
+  imports: [NavbarComponent, MinAHsPipe, ReactiveFormsModule, CampoInput, ErrorRequerido],
   selector: 'app-resenas',
   styleUrl: './resenas.css',
   templateUrl: './resenas.html',

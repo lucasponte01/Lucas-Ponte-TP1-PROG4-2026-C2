@@ -15,7 +15,7 @@ import { fechaNacimientoValidator } from '../../validators/fecha-nacimiento.vali
 
 
 @Component({
-  imports: [ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, ErrorPattern, ErrorEmail, RouterLink, EdadPipe],
+  imports: [ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, ErrorPattern, ErrorEmail],
   selector: 'app-registro',
   styleUrl: './registro.css',
   templateUrl: './registro.html',

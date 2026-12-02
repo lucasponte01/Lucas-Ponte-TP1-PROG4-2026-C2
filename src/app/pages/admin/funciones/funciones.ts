@@ -110,6 +110,10 @@ export class FuncionesAdmin {
 
   const fin = new Date(inicio.getTime() + pelicula.duracion_min * 60000);
 
+  const yaTeniaFunciones = this.funciones().some(
+      (f) => String(f.pelicula_id) === String(pelicula.id)
+    );
+
   this.Guardando.set(true);
   try {
     const nuevaFuncion: FuncionPorCrear = {
@@ -127,6 +131,15 @@ export class FuncionesAdmin {
     await this.bd.crear_funcion(nuevaFuncion);
     this.form_crear.reset({ formato: '2D', idioma: 'castellano', es_preventa: false });
     await this.traer_funciones();
+
+    if (!yaTeniaFunciones) {
+        try {
+          const notificados = await this.peliculasBd.notificarVentaHabilitada(String(pelicula.id));
+          console.log('Alertas de estreno notificadas:', notificados);
+        } catch (notifyErr) {
+          console.error('La función se creó, pero falló al notificar alertas:', notifyErr);
+        }
+      }
   } catch  {
     this.error.set('Error al crear la función');
   } finally {

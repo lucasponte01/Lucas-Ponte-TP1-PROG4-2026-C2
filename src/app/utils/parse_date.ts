@@ -66,3 +66,19 @@ export function parseISODateOnly(value: string): Date | null {
   const dia = Number(partes[2]);
   return new Date(anio, mes - 1, dia);
 }
+
+export function esProximamente(fechaEstreno: string | null | undefined): boolean {
+  if (!fechaEstreno) return false;
+  const hoyISO = toISODateOnly(new Date());
+  return fechaEstreno.slice(0, 10) > hoyISO;
+}
+
+export function diasHastaEstreno(fechaEstreno: string | null | undefined): number | null {
+  if (!fechaEstreno) return null;
+  const fechaEstrenoDate = parseISODateOnly(fechaEstreno.slice(0, 10));
+  if (!fechaEstrenoDate || Number.isNaN(fechaEstrenoDate.getTime())) return null;
+
+  const hoyDate = parseISODateOnly(toISODateOnly(new Date()))!;
+  const msPorDia = 1000 * 60 * 60 * 24;
+  return Math.round((fechaEstrenoDate.getTime() - hoyDate.getTime()) / msPorDia);
+}

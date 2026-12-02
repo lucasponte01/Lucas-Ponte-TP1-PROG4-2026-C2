@@ -10,6 +10,9 @@ import { MinAHsPipe } from '../../components/ui/pipe/min-a-hs-pipe';
 import { PeliculaService } from '../../services/peliculas/peliculas';
 import { CampoInput } from '../../components/ui/campo-input/campo-input';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
+import { AdminService } from '../../services/admin/admin';
+import { esProximamente, parseISODateOnly, toDDMMYYYY } from '../../utils/parse_date';
+import { PushNotificaciones } from '../../services/push/Push_notificaciones';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule, MinAHsPipe, CampoInput, NavbarComponent],
@@ -19,12 +22,14 @@ import { NavbarComponent } from '../../components/ui/navbar/navbar';
 })
 export class Home {
   logo_menus = "/assets/imagenes/Gemini2.png"
-  auth = inject(Auth);
-  route = inject(Router);
-  db = inject(PeliculaService)
-  funcion = inject(FuncionService);
-  stg = inject(StorageService);
-  
+  private auth = inject(Auth);
+  private route = inject(Router);
+  private db = inject(PeliculaService)
+  private funcion = inject(FuncionService);
+  private stg = inject(StorageService);
+  private adminService = inject(AdminService);
+  private push = inject(PushNotificaciones);
+
   peliculas = signal<Pelicula[]>([]);
   funciones = signal<Funcion[]>([]);
   cargando = signal<boolean | null>(null)
@@ -34,14 +39,16 @@ export class Home {
   mostrarpeliculas = signal(false);
   cargando_peliculas = signal(false);
 
-  // Señal que define si el usuario conectado es admin
-  esAdmin = signal<boolean>(false); 
+  esAdmin = signal<boolean>(false);
 
-   //modal edad
+  // modal edad
   modalEdadAbierto = signal(false);
   edadBloqueada = signal<number | null>(null);
   nombrePeliculaBloqueada = signal<string>('');
 
+  // peliculas + vistas
+  topPeliculas = signal<Pelicula[]>([]);
+  cargandoTop = signal<boolean>(true);
 
   PeliculasFiltrados = computed(() => {
     const texto = this.textoBusqueda().trim().toLowerCase();
@@ -80,28 +87,38 @@ export class Home {
       await this.verificarRolUsuario();
       await this.traerTodas_peliculas();
       await this.traerTodas_funciones();
+      await this.cargarAlertas(this.auth.usuarioActual()?.id ?? null);
+      await this.cargarEstadoNotificaciones();
+      await this.cargarTopPeliculas();
       await this.abrirSelectorpelis();
+    } catch (error) {
+      console.error('Error al cargar datos iniciales:', error);
     } finally {
       this.cargando.set(false);
     }
   }
 
-  
-  async verificarRolUsuario() {
-    const user = this.auth.usuarioActual(); 
-    if (user) {
-      const { data } = await this.stg.client
-        .from('usuarios')
-        .select('tipo')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (data && data.tipo?.trim() === 'admin') {
-        this.esAdmin.set(true);
-      } else {
-        this.esAdmin.set(false);
-      }
+  private async cargarTopPeliculas(): Promise<void> {
+    this.cargandoTop.set(true);
+    try {
+      const top3 = await this.adminService.obtenerTopPeliculasVendidas(3);
+      this.topPeliculas.set(top3);
+    } catch (error) {
+      console.error('Error al cargar top 3 películas:', error);
+      this.topPeliculas.set([]);
+    } finally {
+      this.cargandoTop.set(false);
     }
+  }
+
+  async verificarRolUsuario() {
+    const user = this.auth.usuarioActual();
+    if (!user?.id) {
+      this.esAdmin.set(false);
+      return;
+    }
+    const esAdminUsuario = await this.auth.verificar_rol(user);
+    this.esAdmin.set(esAdminUsuario === true);
   }
 
   async traerTodas_peliculas() {
@@ -133,7 +150,6 @@ export class Home {
     this.nombrePeliculaBloqueada.set('');
   }
 
-
   async abrirSelectorpelis(): Promise<void> {
     this.mostrarpeliculas.set(true);
     this.cargando_peliculas.set(true);
@@ -144,8 +160,8 @@ export class Home {
       console.error(error);
     } finally {
       this.cargando_peliculas.set(false);
-    } 
-  } 
+    }
+  }
 
   async cerrar_sesion() {
     try {
@@ -154,5 +170,101 @@ export class Home {
     } catch (error) {
       console.error(error);
     }
+  }
+
+  // seccion proximamente
+  alertasActivas = signal<Set<string>>(new Set());
+  mensajeAlerta = signal<string | null>(null);
+  errorAlerta = signal<boolean>(false);
+
+  peliculasNotificadas = signal<Set<string>>(new Set());
+
+  notificadoPorPelicula = signal<Record<string, boolean>>({});
+
+  proximamente = computed(() => {
+    const mapaNotificados = this.notificadoPorPelicula();
+    return this.peliculas()
+      .filter((p) => esProximamente(p.fecha_estreno) && !mapaNotificados[String(p.id)])
+      .sort((a, b) => (a.fecha_estreno ?? '').localeCompare(b.fecha_estreno ?? ''));
+  });
+
+  estaNotificada(peliculaId: string | number): boolean {
+    return Boolean(this.notificadoPorPelicula()[String(peliculaId)]);
+  }
+
+  
+
+  formatearFechaEstreno(fechaISO: string | null | undefined): string {
+    if (!fechaISO) return 'A confirmar';
+    const fecha = parseISODateOnly(fechaISO.slice(0, 10));
+    return fecha ? toDDMMYYYY(fecha) : fechaISO;
+  }
+
+  async cargarAlertas(usuarioId: string | null): Promise<void> {
+    if (!usuarioId) {
+      this.alertasActivas.set(new Set());
+      return;
+    }
+    const ids = await this.db.obtenerPeliculasConAlerta(usuarioId);
+    this.alertasActivas.set(new Set(ids));
+  }
+
+  async Alerta(pelicula: any): Promise<void> {
+    this.mensajeAlerta.set(null);
+    this.errorAlerta.set(false);
+
+    const usuario = this.auth.usuarioActual();
+    const usuarioId = usuario?.id ?? null;
+
+    if (!usuarioId) {
+      this.errorAlerta.set(true);
+      this.mensajeAlerta.set('Iniciá sesión para activar alertas.');
+      return;
+    }
+
+    const id = String(pelicula.id);
+    const activar = !this.alertasActivas().has(id);
+
+    try {
+      let avisoPermiso = '';
+
+      if (activar) {
+        const token = await this.push.registrarTokenActual();
+        if (!token) {
+          avisoPermiso = ' (sin permiso de push en este dispositivo)';
+        }
+      }
+
+      const activa = await this.db.cambiarEstadoAlerta(id, activar);
+      const actualizado = new Set(this.alertasActivas());
+      activa ? actualizado.add(id) : actualizado.delete(id);
+      this.alertasActivas.set(actualizado);
+
+      this.mensajeAlerta.set(
+        activa
+          ? `Alerta activada para "${pelicula.nombre}"${avisoPermiso}.`
+          : `Alerta desactivada para "${pelicula.nombre}".`
+      );
+    } catch (err) {
+      console.error(err);
+      this.errorAlerta.set(true);
+      this.mensajeAlerta.set('No se pudo actualizar la alerta.');
+    }
+  }
+
+  async cargarEstadoNotificaciones() {
+    const mapa = await this.db.obtenerEstadoNotificadoPorPelicula();
+    this.notificadoPorPelicula.set(mapa);
+  }
+
+  proximosFiltrados = computed(() => {
+    const notificadas = this.peliculasNotificadas();
+    return this.proximamente().filter((p) => !notificadas.has(String(p.id)));
+  });
+
+  quitarDeProximamente(peliculaId: string): void {
+    const actualizado = new Set(this.peliculasNotificadas());
+    actualizado.add(String(peliculaId));
+    this.peliculasNotificadas.set(actualizado);
   }
 }

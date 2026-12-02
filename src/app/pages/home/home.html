@@ -26,12 +26,34 @@
     <h2>Catálogo de Películas</h2>
   </div>
 
+  <div class="top-contenedor-card">
+  <div class="top-header">
+    <h2>Más vendidas</h2>
+    <span class="badge-top">Top 3</span>
+  </div>
+
+  @if (cargandoTop()) {
+    <p class="estado-texto">Cargando películas más vendidas...</p>
+  } @else if (topPeliculas().length > 0) {
+    <div class="top-cards-fila">
+      @for (peli of topPeliculas(); track peli.id; let i = $index) {
+        <article class="top-mini-card">
+          <span class="top-puesto">{{ i + 1 }}</span>
+          <img [src]="peli.imagen_url" [alt]="peli.nombre" class="top-mini-poster" />
+          <div class="top-mini-info">
+            <h3 class="top-mini-titulo">{{ peli.nombre }}</h3>
+            <span class="top-meta">{{ peli.duracion_min | minutosToHoras }}</span>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="estado-texto">Todavía no hay ventas registradas para armar el ranking.</p>
+  }
+</div>
+
   @if (PeliculasFiltrados().length === 0) {
     <span>Película no encontrada</span>
-  } @else if (cargando()) {
-    <p>Cargando películas...</p>
-  } @else if (peliculas().length === 0) {
-    <p>No hay películas cargadas.</p>
   } @else {
     <div class="movies-grid">
       @for (pelicula of PeliculasFiltrados(); track pelicula.id) {
@@ -75,6 +97,49 @@
         </div>
       }
     </div>
+  }
+
+  @if (proximamente().length > 0) {
+    <section class="proximamente-section">
+      <h2>Próximamente</h2>
+
+      @if (mensajeAlerta()) {
+        <p class="alerta-aviso">{{ mensajeAlerta() }}</p>
+      }
+
+      <div class="movies-grid">
+        @for (pelicula of proximamente(); track pelicula.id) {
+          @if (!estaNotificada(pelicula.id)) {
+            <div class="movie-card">
+              <div class="movie-image-container">
+                <img [src]="pelicula.imagen_url" [alt]="pelicula.nombre" />
+              </div>
+              <div class="movie-info">
+            <div class="movie-main-info">
+              <h3 class="movie-title">{{ pelicula.nombre }}</h3>
+              <span class="section-label">Información:</span>
+              <div class="generos-tags">
+                @for (g of pelicula.generos; track g) {
+                  <span class="tag-genre">{{ g }}</span>
+                }
+                @if (pelicula.restriccion_edad) {
+                  <span class="tag-badge">+{{ pelicula.restriccion_edad }}</span>
+                }
+                <span class="tag-duration">{{ pelicula.duracion_min | minutosToHoras }}</span>
+              </div>
+            </div>
+              <p class="tag-duration">Estreno: {{ formatearFechaEstreno(pelicula.fecha_estreno) }}</p>
+              <button class="btn-ver-funciones" type="button" (click)="Alerta(pelicula)">
+                {{ alertasActivas().has(pelicula.id + '') ? 'Desactivar alerta' : 'Activar alerta' }}
+              </button>
+            </div>
+          </div>
+          
+          }
+        }
+      </div>
+        
+    </section>
   }
 </main>
 

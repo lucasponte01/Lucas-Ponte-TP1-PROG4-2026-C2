@@ -5,11 +5,13 @@ import { Router } from '@angular/router';
 import Usuario from '../interfaces/usuario';
 import { parseDate, toISODateOnly } from '../utils/parse_date';
 import { CarritoService } from './carrito/carrito';
+import { StorageService } from './storage/storage-service';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
     private _supabaseService = inject(SupabaseService);
     private carritoService = inject(CarritoService);
+    stg = inject(StorageService);
     private router = inject(Router);
     usuarioActual = signal<User | null>(null);
     nombre_invi = signal<string>('');
@@ -176,6 +178,16 @@ export class Auth {
     const { data } = await this._supabaseService.Auth.getUser();
     this.usuarioActual.set(data?.user ?? null);
   }
+
+  async verificar_rol(user: any): Promise<boolean> {
+  if (!user?.id) {
+    return false;
+  }
+
+  const { data } = await this.stg.client.from('usuarios').select('tipo').eq('id', user.id).maybeSingle();
+
+  return data?.tipo?.trim() === 'admin';
+}
 
 
     async cerrarSesion() {

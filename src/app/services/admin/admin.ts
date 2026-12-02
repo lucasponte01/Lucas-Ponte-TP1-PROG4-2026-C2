@@ -1,6 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { SupabaseService } from "../supabase.service";
 import { RankingCandy, RankingPelicula } from "../../interfaces/estadisticas";
+import Pelicula from "../../interfaces/peliculas";
 
 export type PeriodoEstadistica = 'semana' | 'mes';
 
@@ -59,6 +60,35 @@ private obtenerFechaDesde(periodo: PeriodoEstadistica): string {
         totalCompras,
       }))
       .sort((a, b) => b.totalCompras - a.totalCompras);
+  }
+
+  async obtenerTopPeliculasVendidas(
+    limite = 3,
+  ): Promise<Pelicula[]> {
+    const ranking = await this.obtenerPeliculasMasVistas('mes');
+    const ordenIds = ranking.map((r) => String(r.peliculaId));
+
+    const { data: todas, error } = await this.sup.client
+      .from('peliculas')
+      .select('*');
+
+    if (error) throw error;
+
+    const lista = (todas ?? []) as Pelicula[];
+    const posicion = new Map<string, number>();
+    ordenIds.forEach((id, idx) => posicion.set(id, idx));
+
+    return [...lista]
+      .sort((a, b) => {
+        const posA = posicion.get(String(a.id));
+        const posB = posicion.get(String(b.id));
+
+        if (posA !== undefined && posB !== undefined) return posA - posB;
+        if (posA !== undefined) return -1;
+        if (posB !== undefined) return 1;
+        return 0;
+      })
+      .slice(0, limite);
   }
 
   async obtenerCandyMasVendido(periodo: PeriodoEstadistica): Promise<RankingCandy[]> {
