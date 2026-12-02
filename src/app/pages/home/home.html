@@ -10,7 +10,9 @@
     <button class="btn_nav" routerLink="/admin/cupon">cupon</button>
     <button class="btn_nav" routerLink="/admin/estadisticas">estadisticas</button>
     <button class="btn_nav" routerLink="/candy">ver Candys</button>
-  } @else {
+  } @else if (esEmpleado()) {
+    <button class="btn_nav" routerLink="/empleado">qrs</button>
+  }@else {
     <button class="btn_nav" routerLink="/candy">Candy</button>
     <button class="btn_nav" routerLink="/perfil">miPerfil</button>
   }

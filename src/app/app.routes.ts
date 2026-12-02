@@ -66,7 +66,15 @@ export const routes: Routes = [
         path:'perfil',
         loadComponent: () => import('./pages/mi-perfil/mi-perfil').then(m => m.MiPerfil),
         canActivate: [authGuard]
-    }
+    },
+    {
+        path: 'empleado',
+        loadComponent: () => import('./pages/empleado/empleado/empleado').then(m => m.Empleado),
+        canActivate: [authGuard],
+        data: { roles: ['empleado', 'admin'] },
+    },
+
+
     
 
 ];

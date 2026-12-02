@@ -1,0 +1,69 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<section class="validar-qr-wrapper">
+  <div class="validar-card">
+    <header class="validar-header">
+      <h1>Validar QR de compra</h1>
+      <p>Escaneá el código QR del ticket o ingresá el UUID de la compra.</p>
+    </header>
+
+    <div class="acciones-camara">
+      <button type="button" class="btn-secundario" (click)="toggleCamara()"[disabled]="qrService.validando()"> {{ camaraActiva() ? 'Apagar cámara' : 'Escanear con cámara' }}</button>
+
+      <button type="button" class="btn-ghost" (click)="limpiar()" [disabled]="qrService.validando()">Limpiar</button>
+    </div>
+
+    @if (errorCamara()) {
+      <div class="estado-box estado-error">
+        {{ errorCamara() }}
+      </div>
+    }
+
+    @if (camaraActiva()) {
+      <div class="camara-box">
+        <video #videoElement playsinline muted class="video-preview"></video>
+        <div class="visor-guia"></div>
+      </div>
+    }
+
+    <div class="form-uuid">
+  <label for="codigoQr">Código UUID (compras.qr_codigo)</label>
+  <div class="input-group">
+    <input
+      id="codigoQr"
+      type="text"
+      name="codigoQr"
+      [value]="codigoManual"
+      (input)="codigoManual = $any($event.target).value"
+      (keydown.enter)="$event.preventDefault(); validarManual()"
+      placeholder="Ej: 550e8400-e29b-41d4-a716-446655440000"
+      autocomplete="off"
+    />
+    <button
+      type="button"
+      class="btn-primario"
+      [disabled]="qrService.validando() || !codigoManual.trim()"
+      (click)="validarManual()"
+    >
+      {{ qrService.validando() ? 'Validando...' : 'Validar' }}
+    </button>
+  </div>
+</div>
+
+    @if (qrService.ultimoResultado(); as res) {
+      <div class="estado-box" [class.estado-ok]="res.ok"[class.estado-error]="!res.ok">
+        <p class="estado-titulo">
+          {{ res.ok ? 'Compra validada' : res.yaValidado ? 'QR ya utilizado' : 'No se pudo validar' }}
+        </p>
+        <p class="estado-detalle">{{ res.mensaje }}</p>
+
+        @if (res.ok) {
+          <ul class="resumen-items">
+            <li>Entradas actualizadas a pagado: <strong>{{ res.entradasActualizadas }}</strong></li>
+            <li>Ítems de Candy Bar actualizados a pagado: <strong>{{ res.candyActualizados }}</strong></li>
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</section>

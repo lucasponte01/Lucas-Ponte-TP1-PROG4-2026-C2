@@ -7,11 +7,13 @@ import { CarritoService } from '../../services/carrito/carrito';
 import { Carrito } from '../../components/ui/carrito/carrito';
 import { EstadoPreventa } from '../../interfaces/preventa';
 import { aplicarDescuentoPreventa, obtenerEstadoPreventa } from '../../utils/calculos';
+import { ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-butacas',
   standalone: true,
-  imports: [NavbarComponent, RouterModule, Carrito],
+  imports: [NavbarComponent, RouterModule, Carrito , ReactiveFormsModule , CommonModule],
   styleUrl: './butacas.css',
   templateUrl: './butacas.html',
 })

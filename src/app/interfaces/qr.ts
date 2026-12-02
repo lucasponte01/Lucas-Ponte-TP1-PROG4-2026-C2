@@ -6,3 +6,11 @@ export interface ResultadoValidacionQr {
   candyActualizados: number;
   mensaje: string;
 }
+
+export interface BarcodeDetectorLike {
+  detect(source: ImageBitmapSource): Promise<Array<{ rawValue?: string }>>;
+}
+
+export interface BarcodeDetectorConstructorLike {
+  new (options?: { formats?: string[] }): BarcodeDetectorLike;
+}

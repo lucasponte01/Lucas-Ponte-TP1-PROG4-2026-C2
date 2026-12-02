@@ -50,6 +50,18 @@ export class Home {
   topPeliculas = signal<Pelicula[]>([]);
   cargandoTop = signal<boolean>(true);
 
+  esEmpleado = computed(() => {
+    const user: any = this.auth.usuarioActual();
+    if (!user) return false;
+
+    const tipoDirecto = typeof user.tipo === 'string' ? user.tipo : '';
+    const tipoMetadata =
+      typeof user.user_metadata?.tipo === 'string' ? user.user_metadata.tipo : '';
+    const tipoRol = (tipoDirecto || tipoMetadata).trim().toLowerCase();
+
+    return tipoRol === 'empleado';
+  });
+
   PeliculasFiltrados = computed(() => {
     const texto = this.textoBusqueda().trim().toLowerCase();
     const resultado: Pelicula[] = [];
@@ -84,7 +96,12 @@ export class Home {
   async ngOnInit() {
     this.cargando.set(true);
     try {
-      await this.verificarRolUsuario();
+      const user = this.auth.usuarioActual();
+        if (user?.id) {
+          void this.verificarRolUsuario();
+        } else {
+          this.esAdmin.set(false);
+        }
       await this.traerTodas_peliculas();
       await this.traerTodas_funciones();
       await this.cargarAlertas(this.auth.usuarioActual()?.id ?? null);
@@ -112,14 +129,20 @@ export class Home {
   }
 
   async verificarRolUsuario() {
-    const user = this.auth.usuarioActual();
-    if (!user?.id) {
-      this.esAdmin.set(false);
-      return;
-    }
-    const esAdminUsuario = await this.auth.verificar_rol(user);
-    this.esAdmin.set(esAdminUsuario === true);
+  let user = this.auth.usuarioActual();
+  if (!user?.id) {
+    const { data } = await this.stg.client.auth.getSession();
+    user = data.session?.user ?? null;
   }
+
+  if (!user?.id) {
+    this.esAdmin.set(false);
+    return;
+  }
+
+  const esAdminUsuario = await this.auth.verificar_rol(user);
+  this.esAdmin.set(esAdminUsuario === true);
+}
 
   async traerTodas_peliculas() {
     this.peliculas.set(await this.db.mostrarpeliculas());

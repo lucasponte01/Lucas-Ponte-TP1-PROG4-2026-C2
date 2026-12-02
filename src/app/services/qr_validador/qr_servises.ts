@@ -43,7 +43,6 @@ export class QrValidacionService {
         return res;
       }
 
-      
       if (compra.estado_pago === 'validado') {
         const res: ResultadoValidacionQr = {
           ok: false,
@@ -57,13 +56,11 @@ export class QrValidacionService {
         return res;
       }
 
-    
       const { data: entradasPagadas, error: errEntradas } = await this.sup.client.from('entradas').update({ estado: 'pagado' }).eq('compra_id', compra.id).eq('estado', 'pendiente').select('id');
 
       if (errEntradas) throw errEntradas;
 
-      
-      const { data: candyPagados, error: errCandy } = await this.sup.client.from('compra_items_candy').update({ estado: 'pagado' }).eq('compra_id', compra.id).eq('estado', 'pendiente').select('id');
+      const { data: candyPagados, error: errCandy } = await this.sup.client.from('compra_items_candy').update({ estado: 'entregado' }).eq('compra_id', compra.id).eq('estado', 'pendiente').select('id');
 
       if (errCandy) throw errCandy;
 
@@ -71,8 +68,9 @@ export class QrValidacionService {
       const cantCandy = candyPagados?.length ?? 0;
 
       if (cantEntradas === 0 && cantCandy === 0) {
-        
-        await this.sup.client.from('compras').update({ estado_pago: 'validado' }).eq('id', compra.id).eq('estado_pago', 'pagado');
+        const { error: errMarcarSinItems } = await this.sup.client.from('compras').update({ estado_pago: 'validado' }).eq('id', compra.id);
+
+        if (errMarcarSinItems) throw errMarcarSinItems;
 
         const res: ResultadoValidacionQr = {
           ok: false,
@@ -86,9 +84,13 @@ export class QrValidacionService {
         return res;
       }
 
+      const { error: errValidarCompra } = await this.sup.client.from('compras').update({ estado_pago: 'validado' }).eq('id', compra.id);
+
+      if (errValidarCompra) throw errValidarCompra;
+
       const detallePartes: string[] = [];
-      if (cantEntradas > 0) detallePartes.push(`${cantEntradas} entrada(s)`);
-      if (cantCandy > 0) detallePartes.push(`${cantCandy} ítem(s) de Candy Bar`);
+      if (cantEntradas > 0) detallePartes.push(`${cantEntradas} entrada/s`);
+      if (cantCandy > 0) detallePartes.push(`${cantCandy} ítem/s de Candy Bar`);
 
       const res: ResultadoValidacionQr = {
         ok: true,
