@@ -88,7 +88,7 @@ export class FuncionesAdmin {
     idioma: new FormControl('castellano', [Validators.required]),
     precio_base: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
     precio_vip: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
-    es_preventa: new FormControl(false),
+    es_preventa: new FormControl<boolean | null>(null),
   });
 
   async crear_funcion(): Promise<void> {
@@ -125,7 +125,7 @@ export class FuncionesAdmin {
       idioma: v.idioma!,
       precio_base: v.precio_base!,
       precio_vip: v.precio_vip!,
-      es_preventa: v.es_preventa!,
+      es_preventa: Boolean(v.es_preventa!),
     };
 
     await this.bd.crear_funcion(nuevaFuncion);
@@ -164,7 +164,7 @@ export class FuncionesAdmin {
       idioma: new FormControl('castellano', [Validators.required]),
       precio_base: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
       precio_vip: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
-      es_preventa: new FormControl(false),
+      es_preventa: new FormControl<boolean | null>(null),
     });
 
     seleccionar_funcion_para_editar(index: number) {
@@ -230,7 +230,7 @@ export class FuncionesAdmin {
             idioma: v.idioma!,
             precio_base: v.precio_base!,
             precio_vip: v.precio_vip!,
-            es_preventa: v.es_preventa!,
+            es_preventa: Boolean(v.es_preventa),
           };
 
           await this.bd.modificar_funcion(funcionModificada);

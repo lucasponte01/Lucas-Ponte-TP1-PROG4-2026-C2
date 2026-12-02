@@ -24,7 +24,7 @@ export class ButacaService {
   async mostrar_funcion_y_butacas(funcion_id: string) {
   const { data, error } = await this.sup.client
     .from('funciones')
-    .select('*, salas(nombre), peliculas(nombre)')
+    .select('*, salas(nombre), peliculas(nombre, preventa_pct_descuento, fecha_estreno)')
     .eq('id', funcion_id)
     .single();
 

@@ -5,6 +5,8 @@ import { ButacaService } from '../../services/butacas/butacas';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
 import { CarritoService } from '../../services/carrito/carrito';
 import { Carrito } from '../../components/ui/carrito/carrito';
+import { EstadoPreventa } from '../../interfaces/preventa';
+import { aplicarDescuentoPreventa, obtenerEstadoPreventa } from '../../utils/calculos';
 
 @Component({
   selector: 'app-butacas',
@@ -82,14 +84,16 @@ export class Butacas {
   }
 
   private obtenerPrecioButaca(butaca: Butaca): number {
-    const funcion = this.funcionActual();
-    const b = butaca as any;
+  const funcion = this.funcionActual();
+  const b = butaca as any;
 
-    if (butaca.tipo === 'vip') {
-      return Number(b.precio ?? funcion?.precio_vip ?? funcion?.precio ?? 0);
-    }
-    return Number(b.precio_base ?? funcion?.precio_base ?? b.precio ?? 0);
-  }
+  const precioNormal =
+    butaca.tipo === 'vip'
+      ? Number(funcion?.precio_vip ?? b.precio ?? 0)
+      : Number(funcion?.precio_base ?? b.precio_base ?? b.precio ?? 0);
+
+  return aplicarDescuentoPreventa(precioNormal, this.estadoPreventaActual());
+}
 
   Seleccionar(butaca: Butaca) {
   if (this.butacasOcupadasIds().includes(butaca.id)) return;
@@ -120,16 +124,24 @@ export class Butacas {
   }
 
   private aplicarSeleccionButaca(butaca: Butaca, seleccionar: boolean) {
-    const salaLabel = this.funcionActual()?.sala_id
-      ? `Sala ${this.funcionActual().sala_id}`
-      : 'Entrada';
+    const funcion = this.funcionActual();
+    const salaLabel = funcion?.salas?.nombre
+      ? funcion.salas.nombre
+      : funcion?.sala_id
+        ? `Sala ${funcion.sala_id}`
+        : 'Entrada';
+
+    const prev = this.estadoPreventaActual();
+    const partesDetalle = [salaLabel];
+    if (butaca.tipo === 'vip') partesDetalle.push('VIP');
+    if (prev.activa) partesDetalle.push(`Preventa -${prev.porcentaje}%`);
 
     this.carritoService.sincronizarButaca(
       {
         id: butaca.id,
         nombre: `Fila ${butaca.fila} - Asiento ${butaca.numero}`,
         precio: this.obtenerPrecioButaca(butaca),
-        detalle: `${salaLabel}${butaca.tipo === 'vip' ? ' · VIP' : ''}`,
+        detalle: partesDetalle.join(' · '),
       },
       seleccionar
     );
@@ -183,4 +195,25 @@ export class Butacas {
       this.cargando.set(false);
     }
   }
+
+  //secciion preventa
+  estadoPreventaActual(): EstadoPreventa {
+    const funcion = this.funcionActual();
+    if (!funcion) {
+      return { activa: false, porcentaje: 0, diasRestantes: null };
+    }
+
+    const peli = funcion.peliculas ?? funcion.pelicula;
+    const pctDescuento =
+      peli?.preventa_pct_descuento ??
+      funcion.preventa_pct_descuento ??
+      0;
+
+    return obtenerEstadoPreventa({
+      esPreventa: funcion.es_preventa,
+      porcentajeDescuento: pctDescuento,
+      fechaReferenciaISO: funcion.inicio || peli?.fecha_estreno,
+    });
+  }
+
 }

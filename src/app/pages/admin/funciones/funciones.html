@@ -66,8 +66,8 @@
             <app-error-maxlenght mensaje="El precio VIP no puede ser mayor a 99999" [errors]="form_crear.controls.precio_vip.errors"></app-error-maxlenght>
           </app-campo-input>
 
-          <label class="checkbox-container full-width">
-            <app-campo-input id="es_preventa" label="Es preventa" [control]="$any(form_crear.controls.es_preventa)" type="checkbox"></app-campo-input>
+          <label class="checkbox-container full-width">Es preventa
+              <input id="es_preventa" formControlName="es_preventa" type="checkbox">
           </label>
 
           @if (error()) {
@@ -92,10 +92,9 @@
           </div>
         </div>
 
-        <form [formGroup]="form_edicion" (ngSubmit)="buscar_funcion_por_numero()" class="input-grupo">
+        <form [formGroup]="form_modificar" (ngSubmit)="buscar_funcion_por_numero()" class="input-grupo">
           <app-campo-input id="numero" label="N° de función" [control]="$any(form_modificar.controls.numero)" type="number"></app-campo-input>
           <button type="submit" class="btn-eliminar">Buscar</button>
-
         </form>
 
         @if (error()) {
@@ -156,8 +155,8 @@
             <app-error-maxlenght mensaje="El precio VIP no puede ser mayor a 99999" [errors]="form_edicion.controls.precio_vip.errors"></app-error-maxlenght>
           </app-campo-input>
 
-            <label class="checkbox-container full-width">
-              <app-campo-input id="es_preventa" label="Es preventa" [control]="$any(form_edicion.controls.es_preventa)" type="checkbox"></app-campo-input>
+            <label class="checkbox-container full-width">Es preventa
+              <input id="es_preventa" formControlName="es_preventa" type="checkbox">
             </label>
 
             <button type="submit" class="boton_i full-width" [disabled]="form_edicion.invalid || Guardando()">

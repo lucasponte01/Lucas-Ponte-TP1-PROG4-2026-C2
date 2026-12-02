@@ -48,19 +48,23 @@ export class CarritoService {
 
     this.huboItems.set(true);
     this.items.update((lista) => {
-      const existe = lista.some((i) => i.id === butaca.id && i.tipo === 'entrada');
-      if (existe) return lista;
-      return [
-        ...lista,
-        {
-          id: butaca.id,
-          nombre: butaca.nombre,
-          precio: Number(butaca.precio),
-          cantidad: 1,
-          tipo: 'entrada',
-          detalle: butaca.detalle,
-        },
-      ];
+      const idx = lista.findIndex((i) => i.id === butaca.id && i.tipo === 'entrada');
+      const itemActualizado: ItemCarrito = {
+        id: butaca.id,
+        nombre: butaca.nombre,
+        precio: Number(butaca.precio),
+        cantidad: 1,
+        tipo: 'entrada',
+        detalle: butaca.detalle,
+      };
+
+      if (idx > -1) {
+        const copia = [...lista];
+        copia[idx] = { ...copia[idx], ...itemActualizado, cantidad: copia[idx].cantidad };
+        return copia;
+      }
+
+      return [...lista, itemActualizado];
     });
   }
 

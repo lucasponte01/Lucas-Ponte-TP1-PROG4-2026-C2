@@ -16,7 +16,7 @@
         <div class="poster-container">
           <img [src]="pelicula()?.imagen_url" [alt]="pelicula()?.nombre" class="pelicula-poster">
         </div>
-        
+
         <div class="pelicula-info-detallada">
           <div class="titulo-con-restriccion">
             <h1>{{ pelicula()?.nombre }}</h1>
@@ -51,12 +51,6 @@
                 }
               </span>
             </div>
-
-            @if (pelicula()?.preventa_pct_descuento) {
-              <div class="meta-item">
-                <span class="badge-preventa-header">¡Preventa {{ pelicula()?.preventa_pct_descuento }}% OFF!</span>
-              </div>
-            }
           </div>
         </div>
       </div>
@@ -76,7 +70,7 @@
             @for (resena of resenas(); track resena.id) {
               <div class="tarjeta-resena">
                 <div class="resena-header">
-                  <span class="estrellas">⭐ {{ resena.estrellas }} / 5</span>
+                  <span class="estrellas">Valoración: {{ resena.estrellas }} / 5</span>
                   <span class="fecha-resena">{{ resena.creada_en | date:'dd/MM/yyyy' }}</span>
                 </div>
                 <p class="comentario">"{{ resena.comentario }}"</p>
@@ -97,10 +91,12 @@
       <h2>Funciones Disponibles</h2>
       <p class="subtitulo">Seleccioná el horario que prefieras para continuar con tu compra.</p>
     </header>
-
+    
     <div class="grilla-funciones">
       @for (funcion of funciones(); track funcion.id) {
+       
         <article class="tarjeta-funcion">
+          @let prev = estadoPreventaFuncion(funcion);
           <div class="info-funcion">
            
             <div class="contenedor-horario">
@@ -114,8 +110,8 @@
             <div class="grupo-etiquetas">
               <span class="etiqueta formato">{{ funcion.formato }}</span>
               <span class="etiqueta idioma">{{ funcion.idioma }}</span>
-              @if (funcion.es_preventa) {
-                <span class="etiqueta preventa">Preventa</span>
+              @if (prev.activa) {
+                <span class="etiqueta preventa">Está en preventa (-{{ prev.porcentaje }}%)</span>
               }
             </div>
 
@@ -128,11 +124,21 @@
             <div class="contenedor-precios">
               <div class="precio-item">
                 <span class="precio-label">General:</span>
-                <span class="precio-valor">${{ funcion.precio_base }}</span>
+                @if (prev.activa) {
+                  
+                  <span class="precio-valor">${{ precioBaseEfectivo(funcion) }}</span>
+                } @else {
+                  <span class="precio-valor">${{ funcion.precio_base }}</span>
+                }
               </div>
               <div class="precio-item">
                 <span class="precio-label">VIP:</span>
-                <span class="precio-valor vip">${{ funcion.precio_vip }}</span>
+                @if (prev.activa) {
+                  
+                  <span class="precio-valor vip">${{ precioVipEfectivo(funcion) }}</span>
+                } @else {
+                  <span class="precio-valor vip">${{ funcion.precio_vip }}</span>
+                }
               </div>
             </div>
           </div>

@@ -8,6 +8,8 @@ import { PeliculaService } from '../../services/peliculas/peliculas';
 import Pelicula from '../../interfaces/peliculas';
 import { Funcion } from '../../interfaces/funcion';
 import Resenas from '../../interfaces/resenas';
+import { aplicarDescuentoPreventa, obtenerEstadoPreventa } from '../../utils/calculos';
+import { EstadoPreventa } from '../../interfaces/preventa';
 
 @Component({
   imports: [NavbarComponent, DatePipe, RouterLink],
@@ -60,5 +62,24 @@ export class Funciones{
     } finally {
       this.cargando.set(false);
     }
+  }
+
+//seccion preventa 
+  estadoPreventaFuncion(funcion: Funcion): EstadoPreventa {
+    const peli = this.pelicula();
+    return obtenerEstadoPreventa({
+      esPreventa: funcion.es_preventa,
+      porcentajeDescuento: peli?.preventa_pct_descuento,
+      
+      fechaReferenciaISO: funcion.inicio || peli?.fecha_estreno,
+    });
+  }
+
+  precioBaseEfectivo(funcion: Funcion): number {
+    return aplicarDescuentoPreventa(funcion.precio_base, this.estadoPreventaFuncion(funcion));
+  }
+
+  precioVipEfectivo(funcion: Funcion): number {
+    return aplicarDescuentoPreventa(funcion.precio_vip, this.estadoPreventaFuncion(funcion));
   }
 }
