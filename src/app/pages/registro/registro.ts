@@ -7,7 +7,7 @@ import { ErrorMaxlenght } from '../../components/ui/error-maxlenght/error-maxlen
 import { ErrorPattern } from '../../components/ui/error-pattern/error-pattern';
 import { ErrorEmail } from '../../components/ui/error-email/error-email';
 import { Auth } from '../../services/auth';
-import Usuario from '../../interfaces/usuario';
+import UsuarioPorCrear from '../../interfaces/usuario';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { StorageService } from '../../services/storage/storage-service';
 import { EdadPipe } from '../../components/ui/pipe/pipe-edad';
@@ -58,7 +58,7 @@ export class Registro {
 
     try {
       // Si registrar es una promesa, debe llevar await para que el catch la atrape
-      await this.auth.registrar(this.form_registro.value as Usuario);
+      await this.auth.registrar(this.form_registro.value as UsuarioPorCrear);
       this.rout.navigate(['/home']); // O a donde quieras redirigir tras registrar
     } catch (error: any) {
        this.errores.set(error instanceof Error ? error.message : String(error));

@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal, WritableSignal } from '@angular/c
 import { SupabaseService } from './supabase.service';
 import { User } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
-import Usuario from '../interfaces/usuario';
+import UsuarioPorCrear from '../interfaces/usuario';
 import { parseDate, toISODateOnly } from '../utils/parse_date';
 import { CarritoService } from './carrito/carrito';
 import { StorageService } from './storage/storage-service';
@@ -60,7 +60,7 @@ export class Auth {
 
 
 
-    public async registrar(usuario : Usuario){
+    public async registrar(usuario : UsuarioPorCrear){
       const fecha = parseDate(usuario.fecha_nacimiento);
       if (!fecha) throw new Error('Fecha de nacimiento inválida');
 
@@ -77,7 +77,7 @@ export class Auth {
                 color_ojos: usuario.color_ojos,
                 dias_vacaciones: usuario.dias_vacaciones,
                 avatar_url: usuario.foto,
-                
+                tipo: 'cliente'
                 }
             }
           
@@ -92,7 +92,7 @@ export class Auth {
         
     }
 
-    public async registrar_admin(usuario : Usuario){
+    public async registrar_admin(usuario : UsuarioPorCrear){
       const fecha = parseDate(usuario.fecha_nacimiento);
         if (!fecha) throw new Error('Fecha de nacimiento inválida');
       const {data,error} = await this._supabaseService.Auth.signUp({
@@ -107,7 +107,7 @@ export class Auth {
               color_ojos: usuario.color_ojos,
               dias_vacaciones: usuario.dias_vacaciones,
               avatar_url: usuario.foto,
-              tipo: 'admin'
+              tipo: usuario.tipo
             }
           }
             
@@ -117,11 +117,28 @@ export class Auth {
             throw error
         };
 
-      this.router.navigate(['/']);
+      
       return data
           
   }
-    
+
+ async eliminar_usuario(email: string){
+    const mailLimpio = email.trim().toLowerCase();
+    try {
+      const { error } = await this._supabaseService.client.rpc(
+        'eliminar_usuario_por_mail',
+        { p_mail: mailLimpio }
+      );
+
+      if (error) {
+        throw error;
+      }
+
+    }catch (error) {
+      console.error('Error al eliminar el usuario:', error);
+      throw new Error('No se pudo eliminar el usuario.');
+    }
+  };
   
   async login(res: any) {
     const { data, error } = await this._supabaseService.Auth.signInWithPassword({
