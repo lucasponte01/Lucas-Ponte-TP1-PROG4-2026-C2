@@ -197,8 +197,13 @@ export class Auth {
   }
 
   async verificar_rol(user: any): Promise<boolean> {
+    const rol = await this.obtener_rol_usuario(user);
+    return rol === 'admin' || rol === 'administrador';
+  }
+
+  async obtener_rol_usuario(user: any): Promise<string> {
     if (!user?.id && !user?.email) {
-      return false;
+      return '';
     }
 
     let query = this.stg.client.from('usuarios').select('tipo');
@@ -207,10 +212,10 @@ export class Auth {
     const { data, error } = await query.maybeSingle();
     if (error) {
       console.error('Error al verificar rol en usuarios:', error);
-      return false;
+      return '';
     }
 
-    return data?.tipo?.trim().toLowerCase() === 'admin';
+    return typeof data?.tipo === 'string' ? data.tipo.trim().toLowerCase() : '';
   }
 
 

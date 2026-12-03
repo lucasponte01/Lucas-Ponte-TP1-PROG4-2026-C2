@@ -12,6 +12,9 @@ import { ErrorMinlenght } from '../../../components/ui/error-minlenght/error-min
 import { ErrorPattern } from '../../../components/ui/error-pattern/error-pattern';
 import { ErrorEmail } from '../../../components/ui/error-email/error-email';
 import { NavbarComponent } from '../../../components/ui/navbar/navbar'; 
+import { Rolservises } from '../../../services/admin/rol';
+
+export const TIPOS_BASE = ['admin', 'cliente', 'empleado', 'reportes', 'actividad', 'facturacion'] as const;
 
 @Component({
   imports: [ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMaxlenght, ErrorMinlenght, ErrorPattern, ErrorEmail, NavbarComponent],
@@ -23,22 +26,116 @@ export class Usuarios {
   auth = inject(Auth)
   rout = inject(Router)
   stg = inject(StorageService)
+  sup = inject(Rolservises)
 
   logo_2= "/assets/imagenes/Gemini2.png"
 
   errores = signal("")
   avatares = signal<string[]>([]);
+  mensajeExito = signal('');
   avatarSeleccionado = signal<string | null>(null);
   mostrarSelectorAvatar = signal(false);
   cargando_Avatares = signal(false);
 
   vistaActiva = signal<string>('crear');
 
+  tiposRol = signal<string[]>([...TIPOS_BASE]);
+  usuariosLista = signal<any[]>([]);
+  cargandoUsuarios = signal<boolean>(false);
+  guardandoRol = signal<boolean>(false);
+  filtroUsuario = signal<string>('');
+  usuarioSeleccionado = signal<any | null>(null);
+  rolEdicion = signal<string>('cliente');
+
+  async ngOnInit() {
+      await this.cargarRolesConfigurables();
+    }
+
   cambiarVista(vista: string) {
     this.vistaActiva.set(vista);
-  
+    this.errores.set('');
+    this.mensajeExito.set('');
+    if (vista === 'roles') {
+      void this.cargarUsuarios();
+    }
   }
 
+  async cargarRolesConfigurables() {
+    try {
+      const { data, error } = await this.sup.obtener_rol();
+      if (error || !data) return;
+
+      const setRoles = new Set<string>([...TIPOS_BASE]);
+      for (const r of data) {
+        const nom = String(r?.name ?? '').trim().toLowerCase();
+        if (nom) setRoles.add(nom);
+      }
+      this.tiposRol.set(Array.from(setRoles));
+    } catch (err) {
+      console.error('Error al cargar roles:', err);
+    }
+  }
+
+  async cargarUsuarios() {
+    this.cargandoUsuarios.set(true);
+    this.errores.set('');
+    try {
+      const { data, error } = await this.sup.cargar_usuarios()
+
+      if (error) throw error;
+      this.usuariosLista.set(data ?? []);
+    } catch (err: unknown) {
+      this.errores.set(err instanceof Error ? err.message : 'No se pudieron cargar los usuarios.');
+    } finally {
+      this.cargandoUsuarios.set(false);
+    }
+  }
+
+  usuariosFiltrados(): any[] {
+    const q = this.filtroUsuario().trim().toLowerCase();
+    const lista = this.usuariosLista();
+    if (!q) return lista;
+    return lista.filter((u) => {
+      const nombre = String(u.nombre ?? '').toLowerCase();
+      const apellido = String(u.apellido ?? '').toLowerCase();
+      const email = String(u.email ?? '').toLowerCase();
+      const tipo = String(u.tipo ?? '').toLowerCase();
+      return nombre.includes(q) || apellido.includes(q) || email.includes(q) || tipo.includes(q);
+    });
+  }
+
+  seleccionarUsuario(u: any) {
+    this.usuarioSeleccionado.set(u);
+    this.rolEdicion.set(String(u.tipo ?? 'cliente').toLowerCase());
+    this.mensajeExito.set('');
+    this.errores.set('');
+  }
+
+  async guardarRolUsuario() {
+      const u = this.usuarioSeleccionado();
+      const nuevoTipo = this.rolEdicion().trim().toLowerCase();
+      if (!u || !nuevoTipo) return;
+
+      this.guardandoRol.set(true);
+      this.errores.set('');
+      this.mensajeExito.set('');
+
+      try {
+        const { error } = await this.sup.guardar_rol(u.id, nuevoTipo);
+
+        if (error) throw error;
+
+        this.usuariosLista.update((arr) =>
+          arr.map((item) => (item.id === u.id ? { ...item, tipo: nuevoTipo } : item))
+        );
+        this.usuarioSeleccionado.set({ ...u, tipo: nuevoTipo });
+        this.mensajeExito.set(`Rol "${nuevoTipo}" asignado a ${u.email ?? u.nombre}.`);
+      } catch (err: unknown) {
+        this.errores.set(err instanceof Error ? err.message : 'No se pudo actualizar el rol.');
+      } finally {
+        this.guardandoRol.set(false);
+      }
+    }
   form_registro_admin = new FormGroup({
     nombre: new FormControl('', [Validators.required, Validators.minLength(2) , Validators.maxLength(15) , Validators.pattern(/^[a-zA-Z\- ]+$/)]),
     apellido: new FormControl('', [Validators.required, Validators.minLength(2) , Validators.maxLength(15) , Validators.pattern(/^[a-zA-Z\- ]+$/)]),

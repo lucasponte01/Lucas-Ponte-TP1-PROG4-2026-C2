@@ -38,9 +38,8 @@ export const routes: Routes = [
     },
     {
         path: 'admin',
-        loadChildren:() => import('./pages/admin/admin.routes').then(m => m.instalarroute),
-        canActivate :[authGuard],
-        data:{roles:['admin']}
+        loadChildren: () => import('./pages/admin/admin.routes').then((m) => m.instalarroute),
+        data: { roles: ['admin', 'actividad', 'facturacion', 'reportes'] },
     },
     {
         path:'compra/funciones',

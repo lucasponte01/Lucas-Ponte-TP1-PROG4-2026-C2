@@ -14,7 +14,14 @@
     <button class="btn_nav" routerLink="/candy">ver Candys</button>
   } @else if (esEmpleado()) {
     <button class="btn_nav" routerLink="/empleado">qrs</button>
-  }@else {
+  } @else if (esReportes()) {
+    <button class="btn_nav" routerLink="/admin/estadisticas">estadisticas</button>
+    <button class="btn_nav" routerLink="/admin/facturacion">facturacion</button>
+  } @else if (esActividad()) {
+    <button class="btn_nav" routerLink="/admin/actividad">actividades</button>
+  } @else if (esFacturacion()) {
+    <button class="btn_nav" routerLink="/admin/facturacion">facturacion</button>
+  } @else {
     <button class="btn_nav" routerLink="/candy">Candy</button>
     <button class="btn_nav" routerLink="/perfil">miPerfil</button>
   }

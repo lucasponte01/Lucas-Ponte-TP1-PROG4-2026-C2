@@ -239,3 +239,64 @@
   top: 0;
   z-index: 1000;
 }
+
+.lista-usuarios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.item-usuario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: rgba(15, 32, 36, 0.55);
+  border: 1px solid #366E79;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.item-usuario.seleccionado {
+  border-color: #41BFAD;
+  background: rgba(65, 191, 173, 0.14);
+}
+
+.subtexto-usuario {
+  font-size: 0.82rem;
+  color: #9cbcc4;
+}
+
+.badge-rol {
+  background: rgba(65, 191, 173, 0.18);
+  color: #41BFAD;
+  border: 1px solid #41BFAD;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.panel-asignar-rol {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #366E79;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fila-rol {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

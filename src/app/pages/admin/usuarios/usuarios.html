@@ -2,6 +2,7 @@
 
 <nav class="navbar navbar-menu">
   <button class="btn_nav" (click)="cambiarVista('crear')">Crear</button>
+  <button class="btn_nav" (click)="cambiarVista('roles')">Modificar</button>
   <button class="btn_nav" (click)="cambiarVista('eliminar')">Eliminar</button>
 </nav>
 
@@ -111,11 +112,13 @@
                 </app-campo-input>
             </div>
 
-            <div>
-                <app-campo-input id="nombre" label="Tipo" [control]="form_registro_admin.controls.tipo" type="text">
-                <app-error-requerido mensaje="El tipo es requerido" [errors]="form_registro_admin.controls.tipo.errors"></app-error-requerido>
-                <app-error-pattern mensaje="El tipo solo puede contener letras, guiones y espacios" [errors]="form_registro_admin.controls.tipo.errors"></app-error-pattern>
-                </app-campo-input>
+            <div class="input-container">
+              <label for="tipo_usuario" class="textos-label">Tipo / Rol</label>
+              <select formControlName="tipo" id="tipo_usuario" class="input select-custom">
+                @for (rol of tiposRol(); track rol) {
+                  <option [value]="rol">{{ rol }}</option>
+                }
+              </select>
             </div>
 
             <button class="boton_i boton-avatar-trigger" type="button" (click)="abrirSelectorAvatar()">Seleccionar avatar</button>
@@ -152,6 +155,85 @@
         </div>
         </form>
     }
+
+    @case ('roles') {
+      <div class="card">
+        <h1 class="textos">Asignar Rol a Usuarios</h1>
+
+        <div class="input-container">
+          <label for="buscarUsuario" class="textos-label">Buscar usuario</label>
+          <input
+            id="buscarUsuario"
+            type="search"
+            class="input"
+            placeholder="Nombre, apellido, email o rol..."
+            [value]="filtroUsuario()"
+            (input)="filtroUsuario.set($any($event.target).value)"
+          />
+        </div>
+
+        @if (cargandoUsuarios()) {
+          <p class="texto-cargando">Cargando usuarios...</p>
+        } @else {
+          <div class="lista-usuarios">
+            @for (u of usuariosFiltrados(); track u.id) {
+              <button
+                type="button"
+                class="item-usuario"
+                [class.seleccionado]="usuarioSeleccionado()?.id === u.id"
+                (click)="seleccionarUsuario(u)"
+              >
+                <div>
+                  <strong>{{ u.nombre }} {{ u.apellido }}</strong>
+                  <div class="subtexto-usuario">{{ u.email }}</div>
+                </div>
+                <span class="badge-rol">{{ u.tipo || 'sin tipo' }}</span>
+              </button>
+            } @empty {
+              <p class="texto-cargando">No se encontraron usuarios.</p>
+            }
+          </div>
+        }
+
+        @if (usuarioSeleccionado(); as sel) {
+          <div class="panel-asignar-rol">
+            <h2 class="textos-label">Editar rol de: {{ sel.nombre }} {{ sel.apellido }} </h2>
+            <div class="fila-rol">
+              <select
+                class="input select-custom"
+                [value]="rolEdicion()"
+                (change)="rolEdicion.set($any($event.target).value)"
+                >
+                @for (rol of tiposRol(); track rol) {
+                    <option [value]="rol">{{ rol }}</option>
+                }
+                </select>
+              <button
+                type="button"
+                class="boton_i"
+                [disabled]="guardandoRol()"
+                (click)="guardarRolUsuario()"
+              >
+                {{ guardandoRol() ? 'Guardando...' : 'Guardar rol' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (mensajeExito()) {
+          <div class="alert alert-success" style="color: #41BFAD; margin-top: 10px;">
+            <p>{{ mensajeExito() }}</p>
+          </div>
+        }
+
+        @if (errores()) {
+          <div class="alert alert-danger" style="color: red; margin-top: 10px;">
+            <p>{{ errores() }}</p>
+          </div>
+        }
+      </div>
+    }
+    
     @case ('eliminar') {
         <form [formGroup]="form_eliminar" (submit)="eliminar_usuario()">
             <div class="card">

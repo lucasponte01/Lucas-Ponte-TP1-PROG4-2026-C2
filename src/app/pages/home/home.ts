@@ -40,6 +40,12 @@ export class Home {
   cargando_peliculas = signal(false);
 
   esAdmin = signal<boolean>(false);
+  rolActual = signal<string>('');
+
+  esEmpleado = computed(() => this.rolActual() === 'empleado');
+  esReportes = computed(() => this.rolActual() === 'reportes');
+  esActividad = computed(() => this.rolActual() === 'actividad');
+  esFacturacion = computed(() => this.rolActual() === 'facturacion');
 
   // modal edad
   modalEdadAbierto = signal(false);
@@ -50,17 +56,6 @@ export class Home {
   topPeliculas = signal<Pelicula[]>([]);
   cargandoTop = signal<boolean>(true);
 
-  esEmpleado = computed(() => {
-    const user: any = this.auth.usuarioActual();
-    if (!user) return false;
-
-    const tipoDirecto = typeof user.tipo === 'string' ? user.tipo : '';
-    const tipoMetadata =
-      typeof user.user_metadata?.tipo === 'string' ? user.user_metadata.tipo : '';
-    const tipoRol = (tipoDirecto || tipoMetadata).trim().toLowerCase();
-
-    return tipoRol === 'empleado';
-  });
 
   PeliculasFiltrados = computed(() => {
     const texto = this.textoBusqueda().trim().toLowerCase();
@@ -129,20 +124,28 @@ export class Home {
   }
 
   async verificarRolUsuario() {
-  let user = this.auth.usuarioActual();
-  if (!user?.id) {
-    const { data } = await this.stg.client.auth.getSession();
-    user = data.session?.user ?? null;
-  }
+    let user = this.auth.usuarioActual();
+    if (!user?.id && !user?.email) {
+      const { data } = await this.stg.client.auth.getSession();
+      user = data.session?.user ?? null;
+    }
 
-  if (!user?.id) {
-    this.esAdmin.set(false);
-    return;
-  }
+    if (!user?.id && !user?.email) {
+      this.esAdmin.set(false);
+      this.rolActual.set('');
+      return;
+    }
 
-  const esAdminUsuario = await this.auth.verificar_rol(user);
-  this.esAdmin.set(esAdminUsuario === true);
-}
+    const rolDb = await this.auth.obtener_rol_usuario(user);
+    const tipoMeta =
+      typeof user.user_metadata?.['tipo'] === 'string'
+        ? user.user_metadata['tipo'].trim().toLowerCase()
+        : '';
+    const tipoFinal = rolDb || tipoMeta;
+
+    this.rolActual.set(tipoFinal);
+    this.esAdmin.set(tipoFinal === 'admin' || tipoFinal === 'administrador');
+  }
 
   async traerTodas_peliculas() {
     this.peliculas.set(await this.db.mostrarpeliculas());
