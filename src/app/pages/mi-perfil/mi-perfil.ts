@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Auth } from '../../services/auth';
 import { PerfilService } from '../../services/mi_perfil/perfil';
-import { PeliculaHistorial } from '../../interfaces/peliculas';
+import { EntradaHistorialItem, PeliculaHistorial } from '../../interfaces/peliculas';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
 import { DatePipe } from '@angular/common';
 import { ResumenPuntosPerfil } from '../../interfaces/canjes';
@@ -17,7 +17,7 @@ export class MiPerfil {
   private perfilService = inject(PerfilService);
 
   logo_menus = '/assets/imagenes/Gemini2.png';
-  peliculas = signal<PeliculaHistorial[]>([]);
+  peliculas = signal<EntradaHistorialItem[]>([]);
   cargando = signal<boolean>(false);
   errorMsg = signal<string | null>(null);
   guardandoId = signal<string | null>(null);
@@ -31,6 +31,8 @@ export class MiPerfil {
     cantidadCanjes: 0,
     canjes: [],
   });
+  cancelandoCompraId = signal<string | null>(null);
+  exitoMsg = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -67,6 +69,29 @@ export class MiPerfil {
     }
   }
 
+  async cancelarCompra(item: EntradaHistorialItem) {
+    const uid = this.usuario()?.id;
+    if (!uid || !item.puedeCancelar) return;
 
+    this.cancelandoCompraId.set(item.compraId);
+    this.errorMsg.set(null);
+    this.exitoMsg.set(null);
 
+    try {
+      const res = await this.perfilService.cancelarCompraConCredito({
+        usuarioId: uid,
+        compraId: item.compraId,
+      });
+
+      this.exitoMsg.set(
+        `Compra cancelada. Se acreditaron +${res.creditoOtorgado} pts a tu saldo (nuevo saldo: ${res.nuevoSaldo} pts) y se liberaron tus butacas.`
+      );
+      await this.cargarHistorial(uid);
+    } catch (err: any) {
+      console.error('Error al cancelar compra:', err);
+      this.errorMsg.set(err?.message ?? 'No se pudo cancelar la compra.');
+    } finally {
+      this.cancelandoCompraId.set(null);
+    }
+  }
 }

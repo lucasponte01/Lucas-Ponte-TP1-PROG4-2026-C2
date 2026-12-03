@@ -51,5 +51,12 @@ export const instalarroute: Route[] = [
     loadComponent: () => import('./log-act/log-act').then(m => m.LogAct),
     canActivate :[authGuard],
     data:{roles:['admin']}
-  }
+  },
+  {
+    path: 'facturacion',
+    loadComponent: () => import('./facturacion/facturacion').then(m => m.Facturacion),
+    canActivate :[authGuard],
+    data:{roles:['admin']}
+  },
+
 ];

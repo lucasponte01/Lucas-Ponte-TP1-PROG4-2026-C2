@@ -46,3 +46,13 @@ export interface PeliculaHistorial {
   calificacion: number | null;
   comentario: string | null;
 }
+
+export interface EntradaHistorialItem extends PeliculaHistorial {
+  compraId: string;
+  funcionId: string | null;
+  fechaInicioFuncion: string | null;
+  totalPagado: number;
+  estadoPago: string;
+  puedeCancelar: boolean;
+  motivoBloqueoCancelacion: string | null;
+}

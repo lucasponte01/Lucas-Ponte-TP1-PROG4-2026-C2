@@ -22,11 +22,7 @@ export class ButacaService {
   }
 
   async mostrar_funcion_y_butacas(funcion_id: string) {
-  const { data, error } = await this.sup.client
-    .from('funciones')
-    .select('*, salas(nombre), peliculas(nombre, preventa_pct_descuento, fecha_estreno)')
-    .eq('id', funcion_id)
-    .single();
+  const { data, error } = await this.sup.client.from('funciones').select('*, salas(nombre), peliculas(nombre, preventa_pct_descuento, fecha_estreno)').eq('id', funcion_id).single();
 
   if (error) throw error;
 
@@ -48,10 +44,7 @@ export class ButacaService {
 }
 
   async mostrar_ocupadas(funcion_id: string): Promise<string[]> {
-    const { data, error } = await this.sup.client
-      .from('butacas_ocupadas')
-      .select('butaca_id')
-      .eq('funcion_id', funcion_id);
+    const { data, error } = await this.sup.client.from('butacas_ocupadas').select('butaca_id').eq('funcion_id', funcion_id);
 
     if (error) throw error;
 
@@ -70,8 +63,7 @@ export class ButacaService {
     butaca_id,
   }));
 
-  const { error } = await this.sup.client
-    .from('reservas_temporales')
+  const { error } = await this.sup.client.from('reservas_temporales')
     .upsert(filas, {
       onConflict: 'funcion_id,butaca_id',
       ignoreDuplicates: true,
@@ -86,7 +78,7 @@ export class ButacaService {
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'reservas_temporales',
           filter: `funcion_id=eq.${funcionId}`

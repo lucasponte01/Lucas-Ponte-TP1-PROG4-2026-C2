@@ -62,6 +62,9 @@
       @if (errorMsg()) {
         <p class="mensaje-error">{{ errorMsg() }}</p>
       }
+      @if (exitoMsg()) {
+        <p class="mensaje-exito">{{ exitoMsg() }}</p>
+      }
 
       @if (cargando()) {
         <p class="mensaje-estado">Cargando historial...</p>
@@ -106,6 +109,25 @@
                     
                   }
                 </div>
+                <h3 class="pelicula-titulo">{{ peli.titulo }}</h3>
+                <p class="pelicula-fecha">
+                  Función: {{ (peli.fechaInicioFuncion ?? peli.fechaVista) | date: 'dd/MM/yyyy HH:mm' }}
+                </p>
+
+                @if (peli.estadoPago === 'cancelado') {
+                  <span class="badge-cancelada">Cancelada</span>
+                } @else if (peli.puedeCancelar) {
+                  <button
+                    type="button"
+                    class="btn-cancelar-compra"
+                    [disabled]="cancelandoCompraId() === peli.compraId"
+                    (click)="cancelarCompra(peli)"
+                  >
+                    {{ cancelandoCompraId() === peli.compraId ? 'Cancelando...' : 'Cancelar compra' }}
+                  </button>
+                } @else if (peli.motivoBloqueoCancelacion) {
+                  <small class="motivo-no-cancela">{{ peli.motivoBloqueoCancelacion }}</small>
+                }
               </div>
             </article>
           }

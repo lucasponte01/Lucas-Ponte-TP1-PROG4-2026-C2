@@ -1,0 +1,57 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<main class="reporte-page">
+  <section class="reporte-card">
+    <header class="reporte-header">
+      <h1>Reporte de Facturación Diaria</h1>
+      <div class="reporte-acciones">
+        <button type="button" [disabled]="filas().length === 0" (click)="descargarPDF()">
+          Exportar PDF
+        </button>
+        <button type="button" [disabled]="filas().length === 0" (click)="descargarExcel()">
+          Exportar Excel
+        </button>
+      </div>
+    </header>
+
+
+    @if (errorMsg()) {
+      <p class="mensaje-error">{{ errorMsg() }}</p>
+    }
+
+    @if (cargando()) {
+      <p>Cargando reporte...</p>
+    } @else if (filas().length === 0) {
+      <p>No hay movimientos para el rango seleccionado.</p>
+    } @else {
+      <div class="reporte-resumen">
+        <div><span>Total Facturado:</span> <strong>{{ totales().facturacionDinero | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</strong></div>
+        <div><span>Entradas Vendidas:</span> <strong>{{ totales().entradasVendidas }}</strong></div>
+        <div><span>Compras:</span> <strong>{{ totales().cantidadCompras }}</strong></div>
+      </div>
+
+      <table class="reporte-tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Compras</th>
+            <th>Entradas vendidas</th>
+            <th>Facturación</th>
+            <th>Pts canjeados</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.fecha) {
+            <tr>
+              <td>{{ f.fechaFormateada }}</td>
+              <td>{{ f.cantidadCompras }}</td>
+              <td>{{ f.entradasVendidas }}</td>
+              <td>{{ f.facturacionDinero | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td>{{ f.puntosCanjeados }} pts</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</main>
