@@ -1,0 +1,24 @@
+{
+  "name": "Fotograma - Gestión de Cine",
+  "short_name": "Fotograma",
+  "description": "Sistema de gestión cinematográfica, cartelera, reservas y recomendaciones de películas.",
+  "theme_color": "#141821",
+  "background_color": "#141821",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "assets/imagenes/Gemini2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/imagenes/Gemini2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
