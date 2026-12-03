@@ -13,9 +13,10 @@ import { NavbarComponent } from '../../components/ui/navbar/navbar';
 import { AdminService } from '../../services/admin/admin';
 import { esProximamente, parseISODateOnly, toDDMMYYYY } from '../../utils/parse_date';
 import { PushNotificaciones } from '../../services/push/Push_notificaciones';
+import { BotonPush } from '../../components/ui/boton/boton-push/boton-push';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule, MinAHsPipe, CampoInput, NavbarComponent],
+  imports: [RouterLink, ReactiveFormsModule, MinAHsPipe, CampoInput, NavbarComponent, BotonPush],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
