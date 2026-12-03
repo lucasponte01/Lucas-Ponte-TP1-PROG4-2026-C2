@@ -56,4 +56,10 @@ export const instalarroute: Route[] = [
     canActivate: [authGuard],
     data: { roles: ['admin', 'facturacion', 'reportes'], permisos: ['facturacion'] },
   },
+  {
+    path: 'propuestas',
+    loadComponent: () => import('./propuestas/propuestas').then((m) => m.Propuestas),
+    canActivate: [authGuard],
+    data: { roles: ['admin', 'actividad'], permisos: ['actividad'] },
+  },
 ];

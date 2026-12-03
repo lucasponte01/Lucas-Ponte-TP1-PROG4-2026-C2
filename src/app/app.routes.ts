@@ -72,7 +72,12 @@ export const routes: Routes = [
         canActivate: [authGuard],
         data: { roles: ['empleado', 'admin'] },
     },
-
+    {
+        path: 'sumar_pelicula',
+        loadComponent: () => import('./pages/r-pelis/r-pelis').then(m => m.RPelis),
+        canActivate: [authGuard],
+        
+    },
 
     
 

@@ -4,7 +4,7 @@ import { PeliculaService } from '../../../services/peliculas/peliculas';
 import { SupabaseService } from '../../../services/supabase.service';
 import Pelicula, { PeliculaPorCrear, PeliculaPorModificar } from '../../../interfaces/peliculas';
 import { Auth } from '../../../services/auth';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CampoInput } from '../../../components/ui/campo-input/campo-input';
 import { dateValidator } from '../../../validators/date.validator';
 import { parseDate, parseISODateOnly, toDDMMYYYY, toISODateOnly } from '../../../utils/parse_date';
@@ -33,16 +33,59 @@ export class PeliculasAdmin {
   vistaActiva = signal<string>('crear');
   fb = inject(FormBuilder);
   peliculas = signal<Pelicula[]>([]);
+  private route = inject(ActivatedRoute);
+
+  ngOnInit(): void {
+    this.leerPrecargaPropuesta();
+  }
 
   cambiarVista(vista: string) {
     this.vistaActiva.set(vista);
     this.traer_peliculas();
-  
+    if (vista === 'crear') {
+      this.leerPrecargaPropuesta();
+    }
   }
 
   async  traer_peliculas(){
     this.peliculas.set(await this.bd.mostrarpeliculas()) ;
     }
+
+  private limpiarTextoPropuesta(texto: string, maxLen: number): string {
+    return texto
+      .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLen);
+  }
+
+
+  private leerPrecargaPropuesta(): void {
+    this.route.queryParamMap.subscribe((qp) => {
+      const stateProp = (history.state as any)?.propuestaPrecargada;
+
+      const tituloCrudo = qp.get('titulo') ?? stateProp?.titulo ?? '';
+      const descripcionCruda = qp.get('descripcion') ?? stateProp?.descripcion ?? '';
+
+      if (!tituloCrudo && !descripcionCruda) {
+        return;
+      }
+
+      this.vistaActiva.set('crear');
+
+      const patch: { nombre?: string; sinopsis?: string } = {};
+      if (tituloCrudo) {
+        patch.nombre = this.limpiarTextoPropuesta(tituloCrudo, 100);
+      }
+      if (descripcionCruda) {
+        patch.sinopsis = this.limpiarTextoPropuesta(descripcionCruda, 1000);
+      }
+
+      this.form_crear.patchValue(patch);
+      this.form_crear.controls.nombre.markAsTouched();
+      this.form_crear.controls.sinopsis.markAsTouched();
+    });
+  }
 //crear peliculas
     form_crear = this.fb.group({
     nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,:;()-]+$/)]),

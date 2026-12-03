@@ -1,0 +1,98 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<nav class="navbar navbar-menu">
+  <button type="button" class="btn_nav" routerLink="/home">Inicio</button>
+  <button type="button" class="btn_nav" routerLink="/admin/peliculas">Películas</button>
+</nav>
+
+<main class="main-content">
+  <div class="card">
+    <h1 class="textos">Gestión de Propuestas</h1>
+
+    <div class="filtros-estado">
+      @for (estado of filtros; track estado) {
+        <button
+          type="button"
+          class="btn_nav"
+          [class.activo]="filtroEstado() === estado"
+          (click)="seleccionarFiltro(estado)"
+        >
+          {{ estado }}
+        </button>
+      }
+    </div>
+
+    @if (mensajeError()) {
+      <div class="alert alert-danger">
+        <p>{{ mensajeError() }}</p>
+      </div>
+    }
+
+    @if (cargando()) {
+      <p class="texto-cargando">Cargando propuestas...</p>
+    } @else {
+      <div class="lista-propuestas">
+        @for (prop of propuestas(); track prop.id) {
+          <article class="propuesta-card">
+            <div class="propuesta-cabecera">
+              <div>
+                <h2 class="propuesta-titulo">{{ prop.titulo }}</h2>
+                <span class="subtexto-usuario">
+                  Usuario:
+                  {{
+                    prop.usuarios?.nombre || prop.usuarios?.apellido
+                      ? ((prop.usuarios?.nombre ?? '') + ' ' + (prop.usuarios?.apellido ?? '')).trim()
+                      : (prop.usuarios?.email || prop.usuario_id)
+                  }}
+                </span>
+              </div>
+              <span class="badge-estado" [attr.data-estado]="prop.estado">
+                {{ prop.estado }}
+              </span>
+            </div>
+
+            <p class="propuesta-texto">
+              <strong>Descripción:</strong> {{ prop['descripción'] }}
+            </p>
+            <p class="propuesta-texto">
+              <strong>Justificación:</strong> {{ prop.justificacion }}
+            </p>
+
+            <div class="propuesta-acciones">
+              @if (prop.estado === 'pendiente') {
+                <button
+                  type="button"
+                  class="boton_i"
+                  [disabled]="procesandoId() === prop.id"
+                  (click)="aceptarPropuesta(prop)"
+                >
+                  {{ procesandoId() === prop.id ? 'Procesando...' : 'Aceptar y crear película' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="btn_nav btn-rechazar"
+                  [disabled]="procesandoId() === prop.id"
+                  (click)="rechazarPropuesta(prop)"
+                >
+                  Rechazar
+                </button>
+              } @else if (prop.estado === 'aceptada') {
+                <button
+                  type="button"
+                  class="btn_nav"
+                  [disabled]="procesandoId() === prop.id"
+                  (click)="navegarAAltaConPrecarga(prop)"
+                >
+                  Precargar en alta de película
+                </button>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p class="texto-cargando">No hay propuestas para mostrar.</p>
+        }
+      </div>
+    }
+  </div>
+</main>

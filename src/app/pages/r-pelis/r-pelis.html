@@ -1,0 +1,107 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<nav class="navbar navbar-menu">
+  <button type="button" class="btn_nav" routerLink="/home">Inicio</button>
+  <button type="button" class="btn_nav" routerLink="/perfil">Mi perfil</button>
+</nav>
+
+<main class="main-content">
+  <div class="card">
+    <h1 class="textos">Recomendar una Película</h1>
+
+    @if (cargando()) {
+      <p class="texto-cargando">Cargando tus recomendaciones...</p>
+    } @else if (tienePendiente()) {
+      <div class="aviso-limite">
+        Ya tenés una recomendación en estado <strong>pendiente</strong>. Podrás enviar otra una vez que sea aceptada o rechazada.
+      </div>
+    } @else {
+      <form class="form-recomendar" [formGroup]="form" (ngSubmit)="enviarRecomendacion()">
+        <div class="campo">
+          <app-campo-input id="titulo" label="titulo de la película" [control]="$any(form.controls.titulo)" type="text">
+              <app-error-requerido mensaje="El titulo de la película es requerido" [errors]="form.controls.titulo.errors"></app-error-requerido>
+              <app-error-minlenght mensaje="El titulo de la película debe tener al menos 1 caracter" [errors]="form.controls.titulo.errors"></app-error-minlenght>  
+              <app-error-maxlenght mensaje="El titulo de la película no puede tener más de 120 caracteres" [errors]="form.controls.titulo.errors"></app-error-maxlenght>
+              <app-error-pattern mensaje="El titulo de la película solo puede contener letras, números y espacios" [errors]="form.controls.titulo.errors"></app-error-pattern>
+            </app-campo-input>
+        </div>
+
+        <div class="campo">
+          <label for="descripcion" class="textos-label">Descripción / Sinopsis</label>
+          <textarea
+            id="descripcion"
+            rows="4"
+            class="input-custom textarea-custom full-width-input"
+            formControlName="descripcion"
+            placeholder="Contanos de qué trata la película..."
+          ></textarea>
+          @if (form.controls.descripcion.invalid && form.controls.descripcion.touched) {
+            <small class="error-campo">La descripción debe tener al menos 10 caracteres.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="justificacion" class="textos-label">Justificación</label>
+          <textarea
+            id="justificacion"
+            rows="3"
+            class="input-custom textarea-custom full-width-input"
+            formControlName="justificacion"
+            placeholder="¿Por qué creés que debería sumarse a la cartelera?"
+          ></textarea>
+          @if (form.controls.justificacion.invalid && form.controls.justificacion.touched) {
+            <small class="error-campo">Ingresá una justificación (mínimo 5 caracteres).</small>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn_nav"
+          [disabled]="form.invalid || enviando()"
+        >
+          {{ enviando() ? 'Enviando...' : 'Enviar recomendación' }}
+        </button>
+      </form>
+    }
+
+    @if (mensajeExito()) {
+      <div class="alert alert-success">
+        <p>{{ mensajeExito() }}</p>
+      </div>
+    }
+
+    @if (mensajeError()) {
+      <div class="alert alert-danger">
+        <p>{{ mensajeError() }}</p>
+      </div>
+    }
+  </div>
+
+  <section class="card historial-card">
+    <h2 class="subtitulo">Mis recomendaciones</h2>
+
+    @if (propuestas().length === 0) {
+      <p class="texto-cargando">Todavía no enviaste ninguna recomendación.</p>
+    } @else {
+      <div class="lista-propuestas">
+        @for (prop of propuestas(); track prop.id) {
+          <article class="propuesta-item">
+            <div class="propuesta-cabecera">
+              <h3 class="propuesta-titulo">{{ prop.titulo }}</h3>
+              <span class="badge-estado" [attr.data-estado]="prop.estado">
+                {{ prop.estado }}
+              </span>
+            </div>
+
+            <p class="propuesta-texto">
+              <strong>Descripción:</strong> {{ prop['descripción'] }}
+            </p>
+            <p class="propuesta-texto">
+              <strong>Justificación:</strong> {{ prop.justificacion }}
+            </p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

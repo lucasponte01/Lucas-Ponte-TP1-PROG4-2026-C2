@@ -56,3 +56,27 @@ export interface EntradaHistorialItem extends PeliculaHistorial {
   puedeCancelar: boolean;
   motivoBloqueoCancelacion: string | null;
 }
+
+export type EstadoPropuesta = 'pendiente' | 'aceptada' | 'rechazada';
+
+export interface PropuestaPelicula {
+  id: string;
+  usuario_id: string;
+  titulo: string;
+  descripción: string;
+  justificacion: string;
+  estado: EstadoPropuesta;
+  created_at: string;
+  usuarios?: {
+    nombre?: string;
+    apellido?: string;
+    email?: string;
+  } | null;
+}
+
+export interface CrearPropuestaInput {
+  usuario_id: string;
+  titulo: string;
+  descripción: string;
+  justificacion: string;
+}

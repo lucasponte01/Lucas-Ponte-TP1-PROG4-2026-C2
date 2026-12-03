@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+.main-content {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 14px;
+  background: rgba(20, 24, 33, 0.9);
+  color: #f3f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.textos {
+  margin: 0;
+}
+
+.filtros-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filtros-estado .btn_nav.activo {
+  outline: 2px solid #41bfad;
+  font-weight: 600;
+}
+
+.lista-propuestas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.propuesta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.propuesta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.propuesta-titulo {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.subtexto-usuario {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.badge-estado {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.badge-estado[data-estado='pendiente'] {
+  color: #f5c242;
+}
+
+.badge-estado[data-estado='aceptada'] {
+  color: #41bfad;
+}
+
+.badge-estado[data-estado='rechazada'] {
+  color: #ff6b6b;
+}
+
+.propuesta-texto {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.propuesta-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-rechazar {
+  color: #ff6b6b;
+}
+
+.texto-cargando {
+  margin: 0;
+}
+
+.alert-danger {
+  color: #ff6b6b;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 25px;
+  background-color: #162d33;
+  border-bottom: 1px solid #427C8E;
+  width: 100%;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-top {
+  justify-content: space-between; /* Distribuye elementos: izquierda, centro y derecha */
+}
+
+.btn_nav {
+  background-color: #41BFAD; /* Turquesa vibrante */
+  color: #1a3036;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.btn_nav:hover {
+  background-color: #427C8E;
+}
