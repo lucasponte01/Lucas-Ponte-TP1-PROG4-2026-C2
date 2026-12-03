@@ -1,0 +1,11 @@
+
+<button
+      type="button"
+      [disabled]="enviando()"
+      (click)="dispararBienvenida()">
+      {{ enviando() ? 'Enviando push...' : 'Probar push: Bienvenido a Fotograma' }}
+    </button>
+
+    @if (estado()) {
+      <p>{{ estado() }}</p>
+    }
