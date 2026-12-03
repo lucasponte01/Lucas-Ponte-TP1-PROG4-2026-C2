@@ -60,7 +60,8 @@ export class Candy {
       nombre: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s]+$/)]),
       precio: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(100000)]),
       categorias: new FormControl('', [Validators.required , Validators.minLength(1), Validators.maxLength(100) , Validators.pattern(/^[a-zA-Z0-9\s,]+$/)]),
-      foto: new FormControl<File | null>(null, [Validators.required])
+      foto: new FormControl<File | null>(null, [Validators.required]),
+      costo_puntos: new FormControl<number | null>(null, [Validators.min(1)]),
     });
 
   archivo(event: any , formulario:FormGroup) {
@@ -98,7 +99,8 @@ export class Candy {
         nombre: this.form_crear.value.nombre || '',
         precio: Number(this.form_crear.value.precio) || 0,
         categorias: categoriasArray,
-        foto: urlFoto
+        foto: urlFoto,
+        costo_puntos: this.form_crear.value.costo_puntos,
       };
 
    
@@ -120,7 +122,8 @@ export class Candy {
     nombre: new FormControl('', [Validators.required,Validators.minLength(1),Validators.maxLength(100),Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s0-9]+$/)]),
     precio: new FormControl('', [Validators.required,Validators.minLength(1)]),
     categorias: new FormControl('', [Validators.required,Validators.minLength(1),Validators.maxLength(100),Validators.pattern(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s0-9,]+$/)]),
-    foto: new FormControl<File | null>(null)
+    foto: new FormControl<File | null>(null),
+    costo_puntos: new FormControl<number | null>(null, [Validators.min(1)]),
   });
 
   async seleccionar_producto_para_editar(item: CandyProducto) {
@@ -133,7 +136,8 @@ export class Candy {
         nombre: productoFresco.nombre,
         precio: productoFresco.precio.toString(),
         categorias: productoFresco.categorias ? productoFresco.categorias.join(', ') : '',
-        foto: null
+        foto: null,
+        costo_puntos: productoFresco.costo_puntos ?? null
       });
 
     } catch (error) {
@@ -171,7 +175,8 @@ export class Candy {
         nombre: this.form_edicion.value.nombre || '',
         precio: Number(this.form_edicion.value.precio) || 0,
         categorias: categoriasArray,
-        foto: urlFoto
+        foto: urlFoto,
+        costo_puntos: this.form_edicion.value.costo_puntos,
       };
 
       await this.candyService.modificar_producto(productoModificado);

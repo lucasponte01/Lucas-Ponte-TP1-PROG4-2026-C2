@@ -35,9 +35,21 @@ export const instalarroute: Route[] = [
     data:{roles:['admin']}
   },
   {
+    path: 'cupon',
+    loadComponent: () => import('./cupon/cupon').then(m => m.Cupon),
+    canActivate :[authGuard],
+    data:{roles:['admin']}
+  },
+  {
     path: 'estadisticas',
     loadComponent: () => import('./estadisticas/estadisticas').then(m => m.Estadisticas),
     canActivate :[authGuard],
     data:{roles:['admin']}
   },
+  {
+    path: 'actividad',
+    loadComponent: () => import('./log-act/log-act').then(m => m.LogAct),
+    canActivate :[authGuard],
+    data:{roles:['admin']}
+  }
 ];

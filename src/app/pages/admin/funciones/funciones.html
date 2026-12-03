@@ -66,6 +66,12 @@
             <app-error-maxlenght mensaje="El precio VIP no puede ser mayor a 99999" [errors]="form_crear.controls.precio_vip.errors"></app-error-maxlenght>
           </app-campo-input>
 
+          <app-campo-input id="costo_puntos_funcion" label="Costo en puntos (opcional)" [control]="$any(form_crear.controls.costo_puntos)" type="number">
+          @if (form_crear.controls.costo_puntos.errors?.['min']) {
+            <p class="field__error">El costo en puntos debe ser mayor a 0.</p>
+          }
+        </app-campo-input>
+
           <label class="checkbox-container full-width">Es preventa
               <input id="es_preventa" formControlName="es_preventa" type="checkbox">
           </label>
@@ -155,6 +161,12 @@
             <app-error-maxlenght mensaje="El precio VIP no puede ser mayor a 99999" [errors]="form_edicion.controls.precio_vip.errors"></app-error-maxlenght>
           </app-campo-input>
 
+          <app-campo-input id="costo_puntos_funcion" label="Costo en puntos (opcional)" [control]="$any(form_edicion.controls.costo_puntos)" type="number">
+            @if (form_edicion.controls.costo_puntos.errors?.['min']) {
+              <p class="field__error">El costo en puntos debe ser mayor a 0.</p>
+            }
+          </app-campo-input>
+
             <label class="checkbox-container full-width">Es preventa
               <input id="es_preventa" formControlName="es_preventa" type="checkbox">
             </label>
@@ -172,7 +184,7 @@
           <div class="peliculas-lista">
             @for (item of funciones(); track item.id) {
               <div class="pelicula-item" (click)="seleccionar_funcion_para_eliminar($index)" style="cursor: pointer;">
-                <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.inicio }} — {{ item.formato }}</span>
+                <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.inicio | date:'dd/MM/yyyy HH:mm' }} — {{ item.formato }}</span>
               </div>
             }
           </div>

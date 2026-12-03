@@ -1,0 +1,232 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<nav class="navbar navbar-menu">
+  <button class="btn_nav" (click)="cambiarVista('crear')">Crear</button>
+  <button class="btn_nav" (click)="cambiarVista('modificar')">Modificar</button>
+  <button class="btn_nav" (click)="cambiarVista('eliminar')">Eliminar</button>
+</nav>
+
+<div class="main-content">
+  @switch (vistaActiva()) {
+
+    @case ('crear') {
+      <div class="card">
+        <h2 class="textos">Crear Cupón</h2>
+
+        <form [formGroup]="cuponForm" (ngSubmit)="crear_cupon()" class="form-grid">
+
+          <app-campo-input id="codigo" label="Código" [control]="$any(cuponForm.controls.codigo)" type="text">
+            <app-error-requerido mensaje="El código es requerido" [errors]="cuponForm.controls.codigo.errors"></app-error-requerido>
+            <app-error-minlenght mensaje="El código debe tener al menos 3 caracteres" [errors]="cuponForm.controls.codigo.errors"></app-error-minlenght>
+          </app-campo-input>
+
+          <app-campo-input id="valor" label="Valor (%)" [control]="$any(cuponForm.controls.valor)" type="number">
+            <app-error-requerido mensaje="El valor es requerido" [errors]="cuponForm.controls.valor.errors"></app-error-requerido>
+            <app-error-minlenght mensaje="El valor debe ser al menos 1" [errors]="cuponForm.controls.valor.errors"></app-error-minlenght>
+          </app-campo-input>
+
+          <app-campo-input id="edad_minima" label="Edad mínima (opcional)" [control]="$any(cuponForm.controls.edad_minima)" type="number">
+            <app-error-minlenght mensaje="La edad mínima no puede ser menor a 0" [errors]="cuponForm.controls.edad_minima.errors"></app-error-minlenght>
+            <app-error-maxlenght mensaje="La edad mínima no puede ser mayor a 120" [errors]="cuponForm.controls.edad_minima.errors"></app-error-maxlenght>
+          </app-campo-input>
+
+          <div class="input-grupo-col">
+            <label for="fecha_inicio" class="label-input">Fecha de inicio</label>
+            <input id="fecha_inicio" pInputText formControlName="fecha_inicio" pInputMask="99/99/9999" placeholder="DD/MM/AAAA" class="input"
+            />
+            @if (cuponForm.get('fecha_inicio')?.invalid && cuponForm.get('fecha_inicio')?.touched) {
+              @if (cuponForm.get('fecha_inicio')?.hasError('required')) {
+                <p class="error-msg">La fecha de inicio es requerida.</p>
+              }
+              @if (cuponForm.get('fecha_inicio')?.hasError('invalidDate')) {
+                <p class="error-msg">Ingresá una fecha de inicio válida.</p>
+              }
+              @if (cuponForm.get('fecha_inicio')?.hasError('fechaPasada')) {
+                <p class="error-msg">El cupón no puede iniciar en una fecha pasada.</p>
+              }
+            }
+          </div>
+
+          <div class="input-grupo-col">
+            <label for="fecha_fin" class="label-input">Fecha de fin</label>
+            <input id="fecha_fin" pInputText formControlName="fecha_fin" pInputMask="99/99/9999" placeholder="DD/MM/AAAA" class="input"
+            />
+            @if (cuponForm.get('fecha_fin')?.invalid && cuponForm.get('fecha_fin')?.touched) {
+              @if (cuponForm.get('fecha_fin')?.hasError('required')) {
+                <p class="error-msg">La fecha de fin es requerida.</p>
+              }
+              @if (cuponForm.get('fecha_fin')?.hasError('invalidDate')) {
+                <p class="error-msg">Ingresá una fecha de fin válida.</p>
+              }
+              @if (cuponForm.get('fecha_fin')?.hasError('fechaPasada')) {
+                <p class="error-msg">El cupón no puede vencer en una fecha pasada.</p>
+              }
+            }
+          </div>
+
+          <div class="full-width checks-fila">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="solo_primera_compra" />
+              <span>Solo primera compra</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="activo" />
+              <span>Activo</span>
+            </label>
+          </div>
+
+          @if (errorMsg()) {
+            <p class="error full-width">{{ errorMsg() }}</p>
+          }
+
+          <button type="submit" class="boton_i full-width" [disabled]="cuponForm.invalid">
+            Crear cupón
+          </button>
+        </form>
+      </div>
+    }
+
+    @case ('modificar') {
+      <div class="card">
+        <div class="lista-seccion">
+          <h3 class="titulo-seccion">Listado de Cupones</h3>
+
+          <div class="peliculas-lista">
+            @for (item of cupones(); track item.id) {
+              <div class="pelicula-item" (click)="seleccionar_cupon_para_editar(item)">
+                <span class="pelicula-nombre">
+                  {{ $index + 1 }}. {{ item.codigo }} ({{ item.activo ? 'Activo' : 'Inactivo' }})
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (errorMsg()) {
+          <p class="error-msg">{{ errorMsg() }}</p>
+        }
+
+        @if (cupon_seleccionado()) {
+          <form [formGroup]="form_edicion_cupones" (ngSubmit)="modificar_cupon()" class="form-grid">
+
+            <h4 class="subtitulo-seccion full-width">Editar Cupón</h4>
+
+            <app-campo-input id="edit_codigo" label="Código" [control]="$any(form_edicion_cupones.controls.codigo)" type="text">
+              <app-error-requerido mensaje="El código es requerido" [errors]="form_edicion_cupones.controls.codigo.errors"></app-error-requerido>
+              <app-error-minlenght mensaje="El código debe tener al menos 3 caracteres" [errors]="form_edicion_cupones.controls.codigo.errors"></app-error-minlenght>
+            </app-campo-input>
+
+            <app-campo-input id="edit_valor" label="Valor (%)" [control]="$any(form_edicion_cupones.controls.valor)" type="number">
+              <app-error-requerido mensaje="El valor es requerido" [errors]="form_edicion_cupones.controls.valor.errors"></app-error-requerido>
+              <app-error-minlenght mensaje="El valor debe ser al menos 1" [errors]="form_edicion_cupones.controls.valor.errors"></app-error-minlenght>
+            </app-campo-input>
+
+            <app-campo-input id="edit_edad_minima" label="Edad mínima (opcional)" [control]="$any(form_edicion_cupones.controls.edad_minima)" type="number">
+              <app-error-minlenght mensaje="La edad mínima no puede ser menor a 0" [errors]="form_edicion_cupones.controls.edad_minima.errors"></app-error-minlenght>
+              <app-error-maxlenght mensaje="La edad mínima no puede ser mayor a 120" [errors]="form_edicion_cupones.controls.edad_minima.errors"></app-error-maxlenght>
+            </app-campo-input>
+
+            <div class="input-grupo-col">
+              <label for="edit_fecha_inicio" class="label-input">Fecha de inicio</label>
+              <input id="edit_fecha_inicio" pInputText formControlName="fecha_inicio"  pInputMask="99/99/9999" placeholder="DD/MM/AAAA" class="input"
+              />
+              @if (form_edicion_cupones.get('fecha_inicio')?.invalid && form_edicion_cupones.get('fecha_inicio')?.touched) {
+                @if (form_edicion_cupones.get('fecha_inicio')?.hasError('required')) {
+                  <p class="error-msg">La fecha de inicio es requerida.</p>
+                }
+                @if (form_edicion_cupones.get('fecha_inicio')?.hasError('invalidDate')) {
+                  <p class="error-msg">Ingresá una fecha de inicio válida.</p>
+                }
+                @if (form_edicion_cupones.get('fecha_inicio')?.hasError('fechaPasada')) {
+                  <p class="error-msg">El cupón no puede iniciar en una fecha pasada.</p>
+                }
+              }
+            </div>
+
+            <div class="input-grupo-col">
+              <label for="edit_fecha_fin" class="label-input">Fecha de fin</label>
+              <input id="edit_fecha_fin" pInputText formControlName="fecha_fin" pInputMask="99/99/9999" placeholder="DD/MM/AAAA" class="input"
+              />
+              @if (form_edicion_cupones.get('fecha_fin')?.invalid && form_edicion_cupones.get('fecha_fin')?.touched) {
+                @if (form_edicion_cupones.get('fecha_fin')?.hasError('required')) {
+                  <p class="error-msg">La fecha de fin es requerida.</p>
+                }
+                @if (form_edicion_cupones.get('fecha_fin')?.hasError('invalidDate')) {
+                  <p class="error-msg">Ingresá una fecha de fin válida.</p>
+                }
+                @if (form_edicion_cupones.get('fecha_fin')?.hasError('fechaPasada')) {
+                  <p class="error-msg">El cupón no puede vencer en una fecha pasada.</p>
+                }
+              }
+            </div>
+
+            <div class="full-width checks-fila">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="solo_primera_compra" />
+                <span>Solo primera compra</span>
+              </label>
+
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="activo" />
+                <span>Activo</span>
+              </label>
+            </div>
+
+            <button type="submit" class="boton_i full-width" [disabled]="form_edicion_cupones.invalid">
+              Guardar cambios
+            </button>
+          </form>
+        }
+      </div>
+    }
+
+    @case ('eliminar') {
+      <div class="card">
+
+        <div class="lista-seccion">
+          <h3 class="titulo-seccion">Listado de Cupones</h3>
+
+          <div class="peliculas-lista">
+            @for (item of cupones(); track item.id) {
+              <div
+                class="pelicula-item"
+                (click)="cupon_a_baja.set(item); form_eliminacion_cupones.controls.codigo.setValue(item.codigo)"
+              >
+                <span class="pelicula-nombre">
+                  {{ $index + 1 }}. {{ item.codigo }} — {{ item.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="eliminar-seccion">
+          <form
+            [formGroup]="form_eliminacion_cupones"
+            (ngSubmit)="eliminar_cupon(form_eliminacion_cupones.value.codigo || '')"
+            class="input-grupo">
+
+            <app-campo-input
+              id="codigo_eliminar"
+              label="Código del cupón"
+              [control]="$any(form_eliminacion_cupones.controls.codigo)"
+              type="text">
+              <app-error-requerido mensaje="Ingresá el código del cupón" [errors]="form_eliminacion_cupones.controls.codigo.errors"></app-error-requerido>
+            </app-campo-input>
+
+            <button type="submit" class="btn-eliminar" [disabled]="form_eliminacion_cupones.invalid">
+              Dar de baja
+            </button>
+          </form>
+        </div>
+
+        @if (errorMsg()) {
+          <p class="error-msg">{{ errorMsg() }}</p>
+        }
+
+      </div>
+    }
+
+  }
+</div>

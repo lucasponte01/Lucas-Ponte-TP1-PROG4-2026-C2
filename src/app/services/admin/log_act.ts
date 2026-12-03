@@ -1,10 +1,10 @@
 import { inject, Injectable } from "@angular/core";
 import { Auth } from "../auth";
 import { SupabaseService } from "../supabase.service";
-import { RegistrarLogInput, RegistroLogActividad } from "../../interfaces/log_act";
+import { LogActividadVista, RegistrarLogInput, RegistroLogActividad } from "../../interfaces/log_act";
 
 @Injectable({ providedIn: 'root' })
-export class LogActividadService {
+export class Logactividad {
   private sup = inject(SupabaseService);
   private auth = inject(Auth);
 
@@ -23,7 +23,6 @@ export class LogActividadService {
         accion: input.accion,
         entidad: input.entidad,
         entidad_id: input.entidadId ?? null,
-        detalle: input.detalle ?? {},
       });
 
       if (error) {
@@ -34,14 +33,42 @@ export class LogActividadService {
     }
   }
 
-  async listarLogs(limite = 100): Promise<RegistroLogActividad[]> {
-    const { data, error } = await this.sup.client.from('log_actividad').select('id, staff_id, accion, entidad, entidad_id, detalle, creado_en').order('creado_en', { ascending: false }).limit(limite);
+  async obtenerHistorialLogs(limite = 200): Promise<LogActividadVista[]> {
+    const { data: logs, error } = await this.sup.client.from('log_actividad').select('id, staff_id, accion, entidad, entidad_id, creado_en').order('creado_en', { ascending: false }).limit(limite);
 
     if (error) {
-      console.error('Error al consultar log_actividad:', error);
+      console.error('Error al obtener log_actividad:', error);
       return [];
     }
 
-    return (data ?? []) as RegistroLogActividad[];
+    const rows = logs ?? [];
+    const staffIds = Array.from(
+      new Set(rows.map((r) => r.staff_id).filter((id): id is string => Boolean(id)))
+    );
+
+    let mapaUsuarios = new Map<string, { nombre: string; mail: string }>();
+
+    if (staffIds.length > 0) {
+      const { data: usuarios, error: errUsers } = await this.sup.client.from('usuarios').select('id, nombre, apellido, mail').in('id', staffIds);
+
+      if (!errUsers && usuarios) {
+        for (const u of usuarios as any[]) {
+          const nombreCompleto = [u.nombre, u.apellido].filter(Boolean).join(' ').trim();
+          mapaUsuarios.set(u.id, {
+            nombre: nombreCompleto || u.mail || u.id,
+            mail: u.mail ?? '',
+          });
+        }
+      }
+    }
+
+    return rows.map((r) => {
+      const info = r.staff_id ? mapaUsuarios.get(r.staff_id) : undefined;
+      return {
+        ...r,
+        usuario_nombre: info?.nombre ?? (r.staff_id ? `ID: ${r.staff_id}` : 'Sistema / Sin usuario'),
+        usuario_mail: info?.mail ?? '',
+      };
+    });
   }
 }

@@ -1,0 +1,180 @@
+.logs-wrapper {
+  min-height: calc(100vh - 64px);
+  padding: 2rem 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.logs-card {
+  width: 100%;
+  max-width: 1120px;
+  background: rgba(15, 29, 34, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(216, 140, 112, 0.28);
+  border-radius: 18px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.logs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logs-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.65rem;
+}
+
+.logs-header p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.96rem;
+}
+
+.logs-acciones-top {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.filtros-bar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.input-buscar,
+.select-accion {
+  padding: 0.75rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0b161a;
+  color: #f8fafc;
+  font-size: 0.95rem;
+}
+
+.input-buscar {
+  flex: 1;
+  min-width: 240px;
+}
+
+.select-accion {
+  min-width: 210px;
+}
+
+.input-buscar:focus,
+.select-accion:focus {
+  outline: none;
+  border-color: #d88c70;
+}
+
+.btn-secundario,
+.btn-ghost {
+  padding: 0.7rem 1.15rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-secundario {
+  background: #d88c70;
+  color: #13191c;
+  border: none;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.tabla-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.tabla-logs {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.tabla-logs th,
+.tabla-logs td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+}
+
+.tabla-logs th {
+  background: rgba(11, 22, 26, 0.9);
+  color: #e2e8f0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-logs tbody tr:hover {
+  background: rgba(216, 140, 112, 0.07);
+}
+
+.col-fecha {
+  white-space: nowrap;
+  color: #cbd5e1;
+}
+
+.usuario-box,
+.entidad-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.usuario-nombre {
+  font-weight: 600;
+}
+
+.usuario-mail,
+.entidad-id {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.badge-accion {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(216, 140, 112, 0.18);
+  color: #f3b29b;
+  border: 1px solid rgba(216, 140, 112, 0.45);
+  white-space: nowrap;
+}
+
+.col-detalle {
+  color: #cbd5e1;
+  max-width: 340px;
+  word-break: break-word;
+}
+
+.mensaje-estado {
+  margin: 0;
+  color: #cbd5e1;
+  padding: 1rem 0;
+}

@@ -210,8 +210,6 @@ export class PeliculasAdmin {
               return;
             }
           
-          
-
         const v = this.form_edicion.value.generos ?? '';
         const generos: string[] = [];
         for (const g of v.toString().split(',')) {

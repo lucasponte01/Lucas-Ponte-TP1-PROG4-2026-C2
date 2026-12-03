@@ -36,10 +36,17 @@
             <app-error-pattern mensaje="Las Categorias solo pueden contener letras, números y espacios" [errors]="form_crear.controls.categorias.errors"></app-error-pattern>
           </app-campo-input>
 
+          <app-campo-input id="costo_puntos_crear" label="Costo en puntos (opcional)" [control]="$any(form_crear.controls.costo_puntos)" type="number">
+             @if (form_crear.controls.costo_puntos.errors?.['min']) {
+              <p class="field__error">El costo en puntos debe ser mayor a 0.</p>
+            }
+          </app-campo-input>
+
           <div class="file-container">
             <label for="foto_nativo">Imagen de producto</label>
             <input id="foto_nativo" type="file" accept="image/*" (change)="archivo($event, form_crear)" class="input">
           </div>
+
 
           <button type="submit" class="boton_i full-width-input" [disabled]="form_crear.invalid">
             Crear producto
@@ -86,6 +93,14 @@
                 <app-error-minlenght mensaje="Las categorías deben tener al menos 1 caracter" [errors]="form_edicion.controls.categorias.errors"></app-error-minlenght>
                 <app-error-maxlenght mensaje="Las categorías no pueden tener más de 100 caracteres" [errors]="form_edicion.controls.categorias.errors"></app-error-maxlenght>
                 <app-error-pattern mensaje="Las categorías solo pueden contener letras, números, espacios y comas" [errors]="form_edicion.controls.categorias.errors"></app-error-pattern>
+              </app-campo-input>
+            </div>
+
+            <div class="input-grupo-col">
+              <app-campo-input id="costo_puntos_edit" label="Costo en puntos (opcional)" [control]="$any(form_edicion.controls.costo_puntos)" type="number">
+                @if (form_edicion.controls.costo_puntos.errors?.['min']) {
+                  <p class="field__error">El costo en puntos debe ser mayor a 0.</p>
+                }
               </app-campo-input>
             </div>
 

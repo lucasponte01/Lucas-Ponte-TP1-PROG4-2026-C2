@@ -16,10 +16,11 @@ import { ErrorMinlenght } from '../../../components/ui/error-minlenght/error-min
 import { ErrorMaxlenght } from '../../../components/ui/error-maxlenght/error-maxlenght';
 import { NavbarComponent } from '../../../components/ui/navbar/navbar';
 import { fechaFuturaValidator, fechaHoraFuturaValidator } from '../../../validators/fecha-futura.validator';
+import { DatePipe } from '@angular/common';
 
 
 @Component({
-  imports: [ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, NavbarComponent],
+  imports: [DatePipe, ReactiveFormsModule, CampoInput, ErrorRequerido, ErrorMinlenght, ErrorMaxlenght, NavbarComponent],
   selector: 'app-funciones',
   styleUrl: './funciones.css',
   templateUrl: './funciones.html',
@@ -89,6 +90,7 @@ export class FuncionesAdmin {
     precio_base: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
     precio_vip: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
     es_preventa: new FormControl<boolean | null>(null),
+    costo_puntos: new FormControl<number | null>(null, [Validators.min(1)]),
   });
 
   async crear_funcion(): Promise<void> {
@@ -126,6 +128,7 @@ export class FuncionesAdmin {
       precio_base: v.precio_base!,
       precio_vip: v.precio_vip!,
       es_preventa: Boolean(v.es_preventa!),
+      costo_puntos: v.costo_puntos || null,
     };
 
     await this.bd.crear_funcion(nuevaFuncion);
@@ -165,6 +168,7 @@ export class FuncionesAdmin {
       precio_base: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
       precio_vip: new FormControl<number | null>(null, [Validators.required, Validators.min(1) , Validators.max(99999)]),
       es_preventa: new FormControl<boolean | null>(null),
+      costo_puntos: new FormControl<number | null>(null, [Validators.min(1)]),
     });
 
     seleccionar_funcion_para_editar(index: number) {
@@ -184,7 +188,8 @@ export class FuncionesAdmin {
         idioma: item.idioma,
         precio_base: item.precio_base,
         precio_vip: item.precio_vip,
-        es_preventa: item.es_preventa ?? false
+        es_preventa: item.es_preventa ?? false,
+        costo_puntos: item.costo_puntos ?? null
       });
     }
 
@@ -231,6 +236,7 @@ export class FuncionesAdmin {
             precio_base: v.precio_base!,
             precio_vip: v.precio_vip!,
             es_preventa: Boolean(v.es_preventa),
+            costo_puntos: v.costo_puntos || null,
           };
 
           await this.bd.modificar_funcion(funcionModificada);
@@ -267,7 +273,7 @@ export class FuncionesAdmin {
     }
 
     const lista = this.funciones();
-    const item = lista[num - 1]; // Usamos 'num' directamente sabiendo que no es nulo
+    const item = lista[num - 1];
 
     if (!item) {
       this.error.set('Función no encontrada');

@@ -1,7 +1,43 @@
 <app-navbar volver="candy" [volverQueryParams]="{funcionid: funcionvolver()}" [logo_menus]="logo_menus"></app-navbar>
 
+
+
 <main class="resumen-page">
   <section class="resumen-card">
+    <h3 class="resumen-subtitulo">Cupón de descuento</h3>
+
+  <div class="resumen-cupon-form">
+    <input
+      type="text"
+      class="resumen-cupon-input"
+      placeholder="Ingresá tu código (ej: PRIMERA20)"
+      [value]="codigoCupon()"
+      (input)="codigoCupon.set($any($event.target).value)"
+    />
+    <button
+      type="button"
+      class="resumen-btn-cupon"
+      [disabled]="aplicandoCupon() || !codigoCupon().trim()"
+      (click)="aplicar_cupon()"
+    >
+      {{ aplicandoCupon() ? 'Validando...' : 'Aplicar' }}
+    </button>
+    @if (carrito.cuponAplicado()) {
+      <button type="button" class="resumen-btn-quitar-cupon" (click)="quitar_cupon()">
+        Quitar
+      </button>
+    }
+    @if (carrito.cuponAplicado(); as c) {
+      <small class="resumen-ayuda">
+        Cupón {{ c.codigo }} aplicado ({{ c.valor }}% de descuento).
+      </small>
+    }
+    @if (errorCupon()) {
+      <span class="resumen-error">{{ errorCupon() }}</span>
+    }
+
+  </div>
+
     <header class="resumen-header">
       <h2 class="resumen-titulo">Resumen de Compra</h2>
       <span class="resumen-badge">
@@ -110,9 +146,15 @@
           <span>{{ carrito.subtotalCandy() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
         </div>
       }
+      @if (carrito.descuentoMonto() > 0) {
+        <div class="resumen-fila">
+          <span>Descuento ({{ carrito.cuponAplicado()?.codigo }})</span>
+          <span>-{{ carrito.descuentoMonto() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
+        </div>
+      }
       <div class="resumen-fila resumen-fila-total">
         <span>Total</span>
-        <span>{{ carrito.totalGeneral() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
+        <span>{{ carrito.totalConDescuento() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
       </div>
     </div>
 
@@ -147,3 +189,32 @@
     </button>
   </section>
 </main>
+
+@if (mostrarModalCupon() && cuponesElegibles().length > 0) {
+  <div class="modal-backdrop" (click)="cerrarModalCupon()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h3>¡Tenés un cupón disponible!</h3>
+
+      @for (c of cuponesElegibles(); track c.id) {
+        <div class="modal-cupon-item">
+          <p>
+            @if (c.solo_primera_compra) {
+              Detectamos que esta es tu <strong>primera compra</strong>.
+            }
+            @if (c.edad_minima !== null && c.edad_minima !== undefined) {
+              Detectamos que cumplís con el requisito de <strong>{{ c.edad_minima }}+ años</strong>.
+            }
+          </p>
+          <p>
+            Código: <strong>{{ c.codigo }}</strong> — <strong>{{ c.valor }}% de descuento</strong>
+          </p>
+          <button type="button" (click)="usarCuponSugerido(c.codigo)">
+            Usar código {{ c.codigo }}
+          </button>
+        </div>
+      }
+
+      <button type="button" (click)="cerrarModalCupon()">Cerrar</button>
+    </div>
+  </div>
+}

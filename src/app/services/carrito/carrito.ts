@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { ItemCarrito, ResumenFuncionCarrito } from "../../interfaces/carrito";
 import { Router } from "@angular/router";
+import { Cupon } from "../../interfaces/cupon";
 
 @Injectable({ providedIn: 'root' })
 export class CarritoService {
@@ -23,6 +24,13 @@ export class CarritoService {
   totalGeneral = computed(() => this.subtotalEntradas() + this.subtotalCandy());
   cantidadTotal = computed(() =>
     this.items().reduce((acc, item) => acc + item.cantidad, 0)
+  );
+
+  cuponAplicado = signal<Cupon | null>(null);
+  descuentoMonto = signal<number>(0);
+
+  totalConDescuento = computed(() =>
+    Math.max(0, this.totalGeneral() - this.descuentoMonto())
   );
 
   abrir() {
@@ -112,7 +120,9 @@ export class CarritoService {
   this.huboItems.set(false);
   this.resumenFuncion.set(null);
   this.emailFlujo.set('');
+  this.quitarCupon();
   this.cerrar();
+
 
   if (redirigirAlHome && teniaItems) {
     this.router.navigate(['/home']);
@@ -139,4 +149,14 @@ export class CarritoService {
     setEmailFlujo(email: string) {
       this.emailFlujo.set(email.trim());
     }
+
+  aplicarDescuentoCupon(cupon: Cupon, montoDescuento: number) {
+    this.cuponAplicado.set(cupon);
+    this.descuentoMonto.set(Math.max(0, Math.min(montoDescuento, this.totalGeneral())));
+  }
+
+  quitarCupon() {
+    this.cuponAplicado.set(null);
+    this.descuentoMonto.set(0);
+  }
 }

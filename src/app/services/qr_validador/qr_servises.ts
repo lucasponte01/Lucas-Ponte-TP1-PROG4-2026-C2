@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from "@angular/core";
 import { ResultadoValidacionQr } from "../../interfaces/qr";
 import { SupabaseService } from "../supabase.service";
+import { Logactividad } from "../admin/log_act";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -8,6 +9,7 @@ const UUID_REGEX =
 @Injectable({ providedIn: 'root' })
 export class QrValidacionService {
   private sup = inject(SupabaseService);
+  private log_service = inject(Logactividad);
 
   validando = signal(false);
   ultimoResultado = signal<ResultadoValidacionQr | null>(null);
@@ -91,6 +93,12 @@ export class QrValidacionService {
       const detallePartes: string[] = [];
       if (cantEntradas > 0) detallePartes.push(`${cantEntradas} entrada/s`);
       if (cantCandy > 0) detallePartes.push(`${cantCandy} ítem/s de Candy Bar`);
+
+      await this.log_service.registrar({
+        accion: 'validar_qr',
+        entidad: 'compras',
+        entidadId: compra.id,
+      });
 
       const res: ResultadoValidacionQr = {
         ok: true,

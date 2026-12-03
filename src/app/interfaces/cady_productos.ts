@@ -5,6 +5,7 @@ export default interface CandyProducto {
   activo:boolean;
   categorias:string[];
   foto:string
+  costo_puntos?: number | null;
 }
 
 export interface CandyPorCrear {
@@ -12,6 +13,7 @@ export interface CandyPorCrear {
   precio:number;
   categorias:string[];
   foto:string
+  costo_puntos?: number | null;
 }
 
 export interface CandyPorModificar {
@@ -20,6 +22,7 @@ export interface CandyPorModificar {
   precio:number;
   categorias:string[];
   foto:string
+  costo_puntos?: number | null;
 }
 
 export interface ItemCarritoCandy {

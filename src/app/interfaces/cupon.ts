@@ -1,7 +1,6 @@
 export interface Cupon {
   id: string;
   codigo: string;
-  tipo: string;
   valor: number;
   edad_minima: number | null;
   solo_primera_compra: boolean;
@@ -12,7 +11,6 @@ export interface Cupon {
 
 export interface CuponPorCrear {
   codigo: string;
-  tipo: string;
   valor: number;
   edad_minima: number | null;
   solo_primera_compra: boolean;

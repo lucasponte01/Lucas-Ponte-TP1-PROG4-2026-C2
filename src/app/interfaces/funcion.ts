@@ -13,9 +13,11 @@ export interface Funcion {
   precio_vip : number;
   es_preventa: boolean;
   created_at: Timestamp<any>;
-  salas?: {              // <-- Esto silencia el error de TypeScript para siempre
+  salas?: {              
     nombre: string;
   }
+  costo_puntos?: number | null;
+
 }
 
 export interface FuncionPorCrear{
@@ -28,6 +30,7 @@ export interface FuncionPorCrear{
   precio_base: number;
   precio_vip : number;
   es_preventa: boolean;
+  costo_puntos?: number | null;
 }
 
 export interface FuncionPorModificar{
@@ -41,4 +44,5 @@ export interface FuncionPorModificar{
   precio_base: number;
   precio_vip : number;
   es_preventa: boolean;
+  costo_puntos?: number | null;
 }

@@ -8,7 +8,6 @@ export interface RegistrarLogInput {
   accion: AccionLog;
   entidad: string;
   entidadId?: string | null;
-  detalle?: Record<string, unknown>;
 }
 
 export interface RegistroLogActividad {
@@ -17,6 +16,16 @@ export interface RegistroLogActividad {
   accion: string;
   entidad: string;
   entidad_id: string | null;
-  detalle: Record<string, unknown> | null;
+  creado_en: string;
+}
+
+export interface LogActividadVista {
+  id: string;
+  staff_id: string | null;
+  usuario_nombre: string;
+  usuario_mail: string;
+  accion: string;
+  entidad: string;
+  entidad_id: string | null;
   creado_en: string;
 }

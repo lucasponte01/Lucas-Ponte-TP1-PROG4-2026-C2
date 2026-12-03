@@ -2,12 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../supabase.service';
 import { Auth } from '../auth';
 import CandyProducto, { CandyPorCrear, CandyPorModificar } from '../../interfaces/cady_productos';
+import { Logactividad } from '../admin/log_act';
 
 
 @Injectable({ providedIn: 'root' })
 export class CandyServise {
     auth = inject(Auth)
     sup = inject(SupabaseService)
+    log = inject(Logactividad)
 
     candy = this.sup.client.from('candy_productos')
 
@@ -59,9 +61,15 @@ export class CandyServise {
         
     async modificar_producto(product: CandyPorModificar): Promise<void> {
     
-        const { data, error } = await this.candy.update(product).eq('id', product.id);
+        const { data, error } = await this.candy.update(product).eq('id', product.id).select().maybeSingle();
     
         if (error) throw error;
+
+        await this.log.registrar({
+            accion: 'modificar_precio',
+            entidad: 'candy',
+            entidadId: product.id,
+        });
     
         console.log(data,error);
     }

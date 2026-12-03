@@ -6,19 +6,32 @@ import { jsPDF } from 'jspdf';
 import * as QRCode from 'qrcode';
 import { ButacaService } from '../butacas/butacas';
 import { pdfcompra } from '../../interfaces/pdf';
+import { PuntosService } from '../puntos/puntos';
 
 @Injectable({ providedIn: 'root' })
 export class CompraService {
   private sup = inject(SupabaseService);
   private carrito = inject(CarritoService);
   private butacaService = inject(ButacaService);
+  private puntosService = inject(PuntosService);
 
   async finalizarCompra(payload: Compra) {
     const subtotalEntradas = this.carrito.subtotalEntradas();
     const subtotalCandy = this.carrito.subtotalCandy();
-    const total = this.carrito.totalGeneral();
+    const subtotalBruto = subtotalEntradas + subtotalCandy;
+
+    const cuponAplicado = this.carrito.cuponAplicado();
+    const descuento = Math.max(0, Math.min(this.carrito.descuentoMonto(), subtotalBruto));
+    const totalFinal =
+      payload.totalPagadoDinero !== undefined
+        ? payload.totalPagadoDinero
+        : Math.max(0, subtotalBruto - descuento);
+
     const qrCodigo = crypto.randomUUID();
     const resumenFn = this.carrito.resumenFuncion();
+    const emailContacto = this.carrito.emailFlujo() || payload.emailContacto || '';
+    const entradas = [...this.carrito.entradas()];
+    const candies = [...this.carrito.productosCandy()];
 
     const funcionId = resumenFn?.funcionId || null;
     const peliculaId = resumenFn?.peliculaId || null;
@@ -33,8 +46,8 @@ export class CompraService {
         sala_id: salaId,
         subtotal_entradas: subtotalEntradas,
         subtotal_candy: subtotalCandy,
-        total,
-        total_pagado_dinero: payload.totalPagadoDinero ?? total,
+        total: totalFinal,
+        total_pagado_dinero: totalFinal,
         total_pagado_puntos: payload.totalPagadoPuntos ?? 0,
         estado_pago: payload.estadoPago ?? 'pagado',
         qr_codigo: qrCodigo,
@@ -43,9 +56,6 @@ export class CompraService {
       .single();
 
     if (errorCompra) throw errorCompra;
-
-    const entradas = this.carrito.entradas();
-    const candies = this.carrito.productosCandy();
 
     try {
       if (entradas.length > 0) {
@@ -56,8 +66,6 @@ export class CompraService {
           precio_pagado: item.precio,
           estado: 'pendiente',
           qr_code: crypto.randomUUID(),
-          validada_en: null,
-          validada_por: null,
         }));
 
         const { error: errorEntradas } = await this.sup.client
@@ -97,10 +105,24 @@ export class CompraService {
       throw errorDetalle;
     }
 
-    const datosPdf: pdfcompra = {
+    let puntosGanados = 0;
+
+    if (payload.usuarioId) {
+      try {
+        puntosGanados = await this.puntosService.acumularPuntosPorCompra({
+          usuarioId: payload.usuarioId,
+          montoPagado: totalFinal,
+          compraId: compra.id,
+        });
+      } catch (errorPuntos) {
+        console.error('[Compra] No se pudieron acreditar los puntos:', errorPuntos);
+      }
+    }
+
+    const datosPdf = {
       compraId: compra.id,
       qrCodigo,
-      emailContacto: this.carrito.emailFlujo() || '',
+      emailContacto,
       peliculaNombre: resumenFn?.peliculaNombre || 'Película',
       salaNombre: resumenFn?.salaNombre || 'Sala',
       horarioTexto: resumenFn?.horario || 'Horario a confirmar',
@@ -115,7 +137,16 @@ export class CompraService {
         cantidad: c.cantidad,
         precio: c.precio,
       })),
-      total,
+      subtotal: subtotalBruto,
+      descuento,
+      codigoCupon: cuponAplicado?.codigo ?? null,
+      puntosGanados,
+      total: totalFinal,
+    } as pdfcompra & {
+      subtotal?: number;
+      descuento?: number;
+      codigoCupon?: string | null;
+      puntosGanados?: number;
     };
 
     await this.generarPdfCompra(datosPdf);
@@ -134,7 +165,7 @@ export class CompraService {
       .trim();
   }
 
-  async generarPdfCompra(datos: pdfcompra): Promise<void> {
+  async generarPdfCompra(datos: pdfcompra & {subtotal?: number; descuento?: number; codigoCupon?: string | null; puntosGanados?: number; }): Promise<void>{
     const qrDataUrl = await QRCode.toDataURL(datos.qrCodigo, {
       width: 240,
       margin: 1,
@@ -191,6 +222,25 @@ export class CompraService {
         y += 6;
       }
       y += 4;
+    }
+
+    if (datos.descuento && datos.descuento > 0) {
+      const subtotal = datos.subtotal ?? datos.total + datos.descuento;
+      doc.setFontSize(11);
+      doc.text(`Subtotal: $${subtotal}`, 14, y);
+      y += 6;
+      doc.text(
+        `Descuento${datos.codigoCupon ? ` (${datos.codigoCupon})` : ''}: -$${datos.descuento}`,
+        14,
+        y
+      );
+      y += 7;
+    }
+
+    if (datos.puntosGanados && datos.puntosGanados > 0) {
+      doc.setFontSize(11);
+      doc.text(`Puntos acumulados en esta compra: +${datos.puntosGanados} pts`, 14, y);
+      y += 7;
     }
 
     doc.setFontSize(12);

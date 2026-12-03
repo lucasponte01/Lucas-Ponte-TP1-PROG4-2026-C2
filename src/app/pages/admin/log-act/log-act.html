@@ -1,0 +1,59 @@
+<app-navbar [logo_menus]="logo_menus"></app-navbar>
+
+<section class="logs-wrapper">
+  <div class="logs-card">
+    <header class="logs-header">
+      <div>
+        <h1>Log de actividad (RF-28)</h1>
+        <p>Historial de acciones realizadas por el equipo con fecha, hora y detalle.</p>
+      </div>
+
+      <div class="logs-acciones-top">
+        <button type="button" class="btn-secundario" (click)="cargarLogs()" >Recargar logs</button>
+        </div>
+    </header>
+
+    
+      <div class="tabla-responsive">
+        <table class="tabla-logs">
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Quién lo hizo</th>
+              <th>Acción</th>
+              <th>Entidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of logs(); track item.id) {
+              <tr>
+                <td class="col-fecha">
+                  {{ item.creado_en | date:'dd/MM/yyyy HH:mm:ss' }}
+                </td>
+                <td>
+                  <div class="usuario-box">
+                    <span class="usuario-nombre">{{ item.usuario_nombre }}</span>
+                    @if (item.usuario_mail) {
+                      <span class="usuario-mail">{{ item.usuario_mail }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <span class="badge-accion" [attr.data-accion]="item.accion">
+                    {{ etiquetaAccion(item.accion) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="entidad-box">
+                    <span>{{ item.entidad }}</span>
+                  </div>
+                </td>
+                
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    
+  </div>
+</section>
