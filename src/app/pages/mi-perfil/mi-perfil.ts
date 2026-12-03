@@ -4,6 +4,7 @@ import { PerfilService } from '../../services/mi_perfil/perfil';
 import { PeliculaHistorial } from '../../interfaces/peliculas';
 import { NavbarComponent } from '../../components/ui/navbar/navbar';
 import { DatePipe } from '@angular/common';
+import { ResumenPuntosPerfil } from '../../interfaces/canjes';
 
 @Component({
   imports: [NavbarComponent , DatePipe],
@@ -24,6 +25,13 @@ export class MiPerfil {
   usuario = computed(() => this.auth.usuarioActual());
   estrellas = [1, 2, 3, 4, 5];
 
+  resumenPuntos = signal<ResumenPuntosPerfil>({
+    saldoActual: 0,
+    totalCanjeado: 0,
+    cantidadCanjes: 0,
+    canjes: [],
+  });
+
   constructor() {
     effect(() => {
       const uid = this.usuario()?.id;
@@ -31,6 +39,12 @@ export class MiPerfil {
         void this.cargarHistorial(uid);
       } else {
         this.peliculas.set([]);
+        this.resumenPuntos.set({
+          saldoActual: 0,
+          totalCanjeado: 0,
+          cantidadCanjes: 0,
+          canjes: [],
+        });
       }
     });
   }
@@ -39,11 +53,15 @@ export class MiPerfil {
     this.cargando.set(true);
     this.errorMsg.set(null);
     try {
-      const lista = await this.perfilService.obtenerHistorialPeliculas(usuarioId);
+      const [lista, puntos] = await Promise.all([
+        this.perfilService.obtenerHistorialPeliculas(usuarioId),
+        this.perfilService.obtenerResumenYCanjes(usuarioId),
+      ]);
       this.peliculas.set(lista);
+      this.resumenPuntos.set(puntos);
     } catch (err) {
       console.error('Error cargando historial:', err);
-      this.errorMsg.set('No se pudo cargar tu historial de películas.');
+      this.errorMsg.set('No se pudo cargar tu historial.');
     } finally {
       this.cargando.set(false);
     }

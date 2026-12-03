@@ -137,6 +137,7 @@ export class Butacas {
     const partesDetalle = [salaLabel];
     if (butaca.tipo === 'vip') partesDetalle.push('VIP');
     if (prev.activa) partesDetalle.push(`Preventa -${prev.porcentaje}%`);
+    const puntosFuncion = Number(funcion?.costo_puntos ?? funcion?.costoPuntos ?? 0);
 
     this.carritoService.sincronizarButaca(
       {
@@ -144,6 +145,7 @@ export class Butacas {
         nombre: `Fila ${butaca.fila} - Asiento ${butaca.numero}`,
         precio: this.obtenerPrecioButaca(butaca),
         detalle: partesDetalle.join(' · '),
+        costoPuntos: puntosFuncion > 0 ? puntosFuncion : null,
       },
       seleccionar
     );

@@ -17,3 +17,4 @@ export interface EstadoResumenCompra {
   esAnonimo: boolean;
   valido: boolean;
 }
+

@@ -1,42 +1,55 @@
 <app-navbar volver="candy" [volverQueryParams]="{funcionid: funcionvolver()}" [logo_menus]="logo_menus"></app-navbar>
 
-
-
 <main class="resumen-page">
   <section class="resumen-card">
     <h3 class="resumen-subtitulo">Cupón de descuento</h3>
 
-  <div class="resumen-cupon-form">
-    <input
-      type="text"
-      class="resumen-cupon-input"
-      placeholder="Ingresá tu código (ej: PRIMERA20)"
-      [value]="codigoCupon()"
-      (input)="codigoCupon.set($any($event.target).value)"
-    />
-    <button
-      type="button"
-      class="resumen-btn-cupon"
-      [disabled]="aplicandoCupon() || !codigoCupon().trim()"
-      (click)="aplicar_cupon()"
-    >
-      {{ aplicandoCupon() ? 'Validando...' : 'Aplicar' }}
-    </button>
-    @if (carrito.cuponAplicado()) {
-      <button type="button" class="resumen-btn-quitar-cupon" (click)="quitar_cupon()">
-        Quitar
+    <div class="resumen-cupon-form">
+      <input
+        type="text"
+        class="resumen-cupon-input"
+        placeholder="Ingresá tu código (ej: PRIMERA20)"
+        [value]="codigoCupon()"
+        (input)="codigoCupon.set($any($event.target).value)"
+      />
+      <button
+        type="button"
+        class="resumen-btn-cupon"
+        [disabled]="aplicandoCupon() || !codigoCupon().trim()"
+        (click)="aplicar_cupon()"
+      >
+        {{ aplicandoCupon() ? 'Validando...' : 'Aplicar' }}
       </button>
-    }
-    @if (carrito.cuponAplicado(); as c) {
-      <small class="resumen-ayuda">
-        Cupón {{ c.codigo }} aplicado ({{ c.valor }}% de descuento).
-      </small>
-    }
-    @if (errorCupon()) {
-      <span class="resumen-error">{{ errorCupon() }}</span>
-    }
+      @if (carrito.cuponAplicado()) {
+        <button type="button" class="resumen-btn-quitar-cupon" (click)="quitar_cupon()">
+          Quitar
+        </button>
+      }
+      @if (carrito.cuponAplicado(); as c) {
+        <small class="resumen-ayuda">
+          Cupón {{ c.codigo }} aplicado ({{ c.valor }}% de descuento).
+        </small>
+      }
+      @if (errorCupon()) {
+        <span class="resumen-error">{{ errorCupon() }}</span>
+      }
+    </div>
 
-  </div>
+    @if (usuarioId()) {
+      <div class="resumen-bloque">
+        <h3 class="resumen-subtitulo">Mis Puntos</h3>
+        <p class="resumen-dato">
+          <span class="resumen-clave">Saldo disponible:</span>
+          <span class="resumen-valor">{{ saldoRestante() }} pts</span>
+        </p>
+        @if (carrito.totalPuntosCanje() > 0) {
+          <p class="resumen-dato">
+            <span class="resumen-clave">Puntos a canjear:</span>
+            <span class="resumen-valor">-{{ carrito.totalPuntosCanje() }} pts</span>
+          </p>
+        }
+      </div>
+    }
 
     <header class="resumen-header">
       <h2 class="resumen-titulo">Resumen de Compra</h2>
@@ -100,9 +113,27 @@
                   }
                   <span class="resumen-item-meta">x{{ entrada.cantidad }}</span>
                 </div>
-                <span class="resumen-item-subtotal">
-                  {{ entrada.precio * entrada.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
-                </span>
+
+                <div class="resumen-item-acciones">
+                  @if (entrada.canjeado) {
+                    <span class="resumen-item-subtotal">Canjeado</span>
+                  } @else {
+                    <span class="resumen-item-subtotal">
+                      {{ entrada.precio * entrada.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+                    </span>
+                  }
+
+                  @if (usuarioId() && entrada.costoPuntos && entrada.costoPuntos > 0) {
+                    <button
+                      class="resumen-btn-canje" 
+                      type="button"
+                      [disabled]="!entrada.canjeado && saldoRestante() < (entrada.costoPuntos * entrada.cantidad)"
+                      (click)="carrito.alternarCanjeItem(entrada.id, 'entrada', saldoPuntos())"
+                    >
+                      {{ entrada.canjeado ? 'Quitar canje' : 'Canjear por Puntos' }}
+                    </button>
+                  }
+                </div>
               </li>
             }
           </ul>
@@ -119,9 +150,27 @@
                   <span class="resumen-item-nombre">{{ candy.nombre }}</span>
                   <span class="resumen-item-meta">x{{ candy.cantidad }}</span>
                 </div>
-                <span class="resumen-item-subtotal">
-                  {{ candy.precio * candy.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
-                </span>
+
+                <div class="resumen-item-acciones">
+                  @if (candy.canjeado) {
+                    <span class="resumen-item-subtotal">Canjeado</span>
+                  } @else {
+                    <span class="resumen-item-subtotal">
+                      {{ candy.precio * candy.cantidad | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+                    </span>
+                  }
+
+                  @if (usuarioId() && candy.costoPuntos && candy.costoPuntos > 0) {
+                    <button
+                    class="resumen-btn-canje" 
+                      type="button"
+                      [disabled]="!candy.canjeado && saldoRestante() < (candy.costoPuntos * candy.cantidad)"
+                      (click)="carrito.alternarCanjeItem(candy.id, 'candy', saldoPuntos())"
+                    >
+                      {{ candy.canjeado ? 'Quitar canje' : 'Canjear por Puntos' }}
+                    </button>
+                  }
+                </div>
               </li>
             }
           </ul>
@@ -146,6 +195,12 @@
           <span>{{ carrito.subtotalCandy() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</span>
         </div>
       }
+      @if (carrito.totalPuntosCanje() > 0) {
+        <div class="resumen-fila">
+          <span>Canje con puntos</span>
+          <span>-{{ carrito.totalPuntosCanje() }} pts</span>
+        </div>
+      }
       @if (carrito.descuentoMonto() > 0) {
         <div class="resumen-fila">
           <span>Descuento ({{ carrito.cuponAplicado()?.codigo }})</span>
@@ -158,7 +213,7 @@
       </div>
     </div>
 
-   @if (errorCompra()) {
+    @if (errorCompra()) {
       <p class="resumen-error">{{ errorCompra() }}</p>
     }
 
@@ -185,7 +240,7 @@
       [disabled]="!puedeConfirmar()"
       (click)="Confirmar()"
     >
-    Confirmar Compra
+      Confirmar Compra
     </button>
   </section>
 </main>

@@ -59,14 +59,18 @@ export class CompraService {
 
     try {
       if (entradas.length > 0) {
-        const filasEntradas = entradas.map((item) => ({
-          compra_id: compra.id,
-          funcion_id: funcionId,
-          butaca_id: item.id,
-          precio_pagado: item.precio,
-          estado: 'pendiente',
-          qr_code: crypto.randomUUID(),
-        }));
+        const filasEntradas = entradas.map((item) => {
+          const precioEfectivo = item.canjeado ? 0 : item.precio;
+          return {
+            compra_id: compra.id,
+            funcion_id: funcionId,
+            butaca_id: item.id,
+            precio_pagado: precioEfectivo,
+            costo_puntos: item.canjeado ? (item.costoPuntos ?? null) : null,
+            estado: 'pendiente',
+            qr_code: crypto.randomUUID(),
+          };
+        });
 
         const { error: errorEntradas } = await this.sup.client
           .from('entradas')
@@ -83,16 +87,20 @@ export class CompraService {
       }
 
       if (candies.length > 0) {
-        const filasCandy = candies.map((item) => ({
-          compra_id: compra.id,
-          producto_id: item.id,
-          nombre_producto: item.nombre,
-          cantidad: item.cantidad,
-          precio_unitario: item.precio,
-          subtotal: item.precio * item.cantidad,
-          estado: 'pendiente',
-          fecha_entrega: null,
-        }));
+        const filasCandy = candies.map((item) => {
+          const precioUnitarioEfectivo = item.canjeado ? 0 : item.precio;
+          return {
+            compra_id: compra.id,
+            producto_id: item.id,
+            nombre_producto: item.nombre,
+            cantidad: item.cantidad,
+            precio_unitario: precioUnitarioEfectivo,
+            subtotal: precioUnitarioEfectivo * item.cantidad,
+            costo_puntos: item.canjeado ? (item.costoPuntos ?? null) : null,
+            estado: 'pendiente',
+            fecha_entrega: null,
+          };
+        });
 
         const { error: errorCandy } = await this.sup.client
           .from('compra_items_candy')
@@ -119,35 +127,39 @@ export class CompraService {
       }
     }
 
+    const puntosCanjeados = payload.totalPagadoPuntos ?? 0;
+
     const datosPdf = {
-      compraId: compra.id,
-      qrCodigo,
-      emailContacto,
-      peliculaNombre: resumenFn?.peliculaNombre || 'Película',
-      salaNombre: resumenFn?.salaNombre || 'Sala',
-      horarioTexto: resumenFn?.horario || 'Horario a confirmar',
-      entradas: entradas.map((e) => ({
-        nombre: e.nombre,
-        detalle: e.detalle,
-        cantidad: e.cantidad,
-        precio: e.precio,
-      })),
-      candies: candies.map((c) => ({
-        nombre: c.nombre,
-        cantidad: c.cantidad,
-        precio: c.precio,
-      })),
-      subtotal: subtotalBruto,
-      descuento,
-      codigoCupon: cuponAplicado?.codigo ?? null,
-      puntosGanados,
-      total: totalFinal,
-    } as pdfcompra & {
-      subtotal?: number;
-      descuento?: number;
-      codigoCupon?: string | null;
-      puntosGanados?: number;
-    };
+        compraId: compra.id,
+        qrCodigo,
+        emailContacto,
+        peliculaNombre: resumenFn?.peliculaNombre || 'Película',
+        salaNombre: resumenFn?.salaNombre || 'Sala',
+        horarioTexto: resumenFn?.horario || 'Horario a confirmar',
+        entradas: entradas.map((e) => ({
+          nombre: e.nombre,
+          detalle: e.detalle,
+          cantidad: e.cantidad,
+          precio: e.canjeado ? 0 : e.precio,
+        })),
+        candies: candies.map((c) => ({
+          nombre: c.nombre,
+          cantidad: c.cantidad,
+          precio: c.canjeado ? 0 : c.precio,
+        })),
+        subtotal: subtotalBruto,
+        descuento,
+        codigoCupon: cuponAplicado?.codigo ?? null,
+        puntosCanjeados,
+        puntosGanados,
+        total: totalFinal,
+      } as pdfcompra & {
+        subtotal?: number;
+        descuento?: number;
+        codigoCupon?: string | null;
+        puntosCanjeados?: number;
+        puntosGanados?: number;
+      };
 
     await this.generarPdfCompra(datosPdf);
 
@@ -165,7 +177,7 @@ export class CompraService {
       .trim();
   }
 
-  async generarPdfCompra(datos: pdfcompra & {subtotal?: number; descuento?: number; codigoCupon?: string | null; puntosGanados?: number; }): Promise<void>{
+  async generarPdfCompra(datos: pdfcompra & {subtotal?: number; descuento?: number; codigoCupon?: string | null; puntosGanados?: number; puntosCanjeados?: number;}): Promise<void>{
     const qrDataUrl = await QRCode.toDataURL(datos.qrCodigo, {
       width: 240,
       margin: 1,
@@ -240,6 +252,12 @@ export class CompraService {
     if (datos.puntosGanados && datos.puntosGanados > 0) {
       doc.setFontSize(11);
       doc.text(`Puntos acumulados en esta compra: +${datos.puntosGanados} pts`, 14, y);
+      y += 7;
+    }
+
+    if (datos.puntosCanjeados && datos.puntosCanjeados > 0) {
+      doc.setFontSize(11);
+      doc.text(`Puntos canjeados en esta compra: -${datos.puntosCanjeados} pts`, 14, y);
       y += 7;
     }
 

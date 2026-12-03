@@ -101,7 +101,7 @@ onBuscar(texto: string): void {
   }
 
   agregarCandy(
-    item: { id: string; nombre: string; precio: number },
+    item: { id: string; nombre: string; precio: number; costo_puntos?: number | null; costoPuntos?: number | null },
     detalle?: string
   ) {
     this.carrito.agregarItem(
@@ -111,6 +111,7 @@ onBuscar(texto: string): void {
         precio: Number(item.precio),
         tipo: 'candy',
         detalle,
+        costoPuntos: item.costoPuntos ?? item.costo_puntos ?? null,
       },
       1
     );

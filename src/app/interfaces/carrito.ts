@@ -5,6 +5,8 @@ export interface ItemCarrito {
   cantidad: number;
   tipo: 'entrada' | 'candy';
   detalle?: string; 
+  costoPuntos?: number | null;
+  canjeado?: boolean;
 }
 
 export interface ResumenFuncionCarrito {
@@ -14,4 +16,6 @@ export interface ResumenFuncionCarrito {
   peliculaNombre: string;
   salaNombre: string;
   horario: string;
+  costoPuntos?: number | null;
+  canjeado?: boolean;
 }

@@ -11,6 +11,7 @@ import { NavbarComponent } from '../../components/ui/navbar/navbar';
 import { CompraService } from '../../services/compra/compras';
 import { CuponesService } from '../../services/cupon/cupon';
 import { Cupon } from '../../interfaces/cupon';
+import { PuntosService } from '../../services/puntos/puntos';
 
 @Component({
   imports: [CurrencyPipe, NavbarComponent],
@@ -21,11 +22,13 @@ import { Cupon } from '../../interfaces/cupon';
 export class Resumen_compra {
   logo_menus = "/assets/imagenes/Gemini2.png"
   carrito = inject(CarritoService);
+  
   auth = inject(Auth);
   private route = inject(ActivatedRoute);
   private butacasService = inject(ButacaService);
   private compraService = inject(CompraService);
   private cuponService = inject(CuponesService);
+  private puntosService = inject(PuntosService);
 
   confirmar = output<{ email: string; esAnonimo: boolean; usuarioId: string | null }>();
   estadoCambio = output<EstadoResumenCompra>();
@@ -65,6 +68,12 @@ export class Resumen_compra {
   cuponesElegibles = signal<Cupon[]>([]);
   mostrarModalCupon = signal<boolean>(false);
 
+  saldoPuntos = signal<number>(0);
+
+  saldoRestante = computed(() =>
+    Math.max(0, this.saldoPuntos() - this.carrito.totalPuntosCanje())
+  );
+
   constructor() {
     effect(() => {
       const email = this.emailFinal();
@@ -93,10 +102,12 @@ export class Resumen_compra {
       if (!uid) {
         this.cuponesElegibles.set([]);
         this.mostrarModalCupon.set(false);
+        this.saldoPuntos.set(0);
         return;
       }
 
       this.cargarCuponesElegibles(uid);
+      this.cargarSaldoPuntos(uid);
     });
   }
 
@@ -189,18 +200,34 @@ export class Resumen_compra {
       await this.aplicar_cupon();
     }
 
+    async cargarSaldoPuntos(uid: string): Promise<void> {
+      try {
+        const saldo = await this.puntosService.obtenerSaldo(uid);
+        this.saldoPuntos.set(saldo);
+      } catch (err) {
+        console.error('Error al cargar saldo de puntos:', err);
+      }
+    }
+
   async Confirmar() {
     this.intentoConfirmar.set(true);
     this.errorCompra.set(null);
 
     if (!this.puedeConfirmar()) return;
 
+    const uid = this.usuarioId();
     const fn = this.carrito.resumenFuncion();
     const total = this.carrito.totalConDescuento();
 
+    
+    const itemsCanjeados = uid
+      ? this.carrito.items().filter((i) => i.canjeado && (i.costoPuntos ?? 0) > 0)
+      : [];
+    const puntosCanjeados = uid ? this.carrito.totalPuntosCanje() : 0;
+
     try {
       const compra = await this.compraService.finalizarCompra({
-        usuarioId: this.usuarioId(),
+        usuarioId: uid,
         emailContacto: this.emailFinal(),
         peliculaId: fn?.peliculaId ?? '',
         funcionId: fn?.funcionId ?? '',
@@ -209,9 +236,22 @@ export class Resumen_compra {
         salaNombre: fn?.salaNombre ?? 'Sala',
         horarioTexto: fn?.horario ?? 'Horario a confirmar',
         totalPagadoDinero: total,
-        totalPagadoPuntos: 0,
+        totalPagadoPuntos: puntosCanjeados,
         estadoPago: 'pagado',
       });
+
+      if (uid && itemsCanjeados.length > 0) {
+        for (const item of itemsCanjeados) {
+          const costoTotalItem = Number(item.costoPuntos ?? 0) * item.cantidad;
+          await this.puntosService.canjearPuntos({
+            usuarioId: uid,
+            puntosUsados: costoTotalItem,
+            tipoItem: item.tipo === 'entrada' ? 'entrada' : 'candy',
+            refId: item.id,
+          });
+        }
+        await this.cargarSaldoPuntos(uid);
+      }
 
       this.compraConfirmada.set({
         id: compra.id,
@@ -221,7 +261,7 @@ export class Resumen_compra {
       this.confirmar.emit({
         email: this.emailFinal(),
         esAnonimo: this.esAnonimo(),
-        usuarioId: this.usuarioId(),
+        usuarioId: uid,
       });
 
       this.carrito.limpiar(false);

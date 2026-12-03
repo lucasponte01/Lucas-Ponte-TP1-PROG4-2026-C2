@@ -84,7 +84,7 @@ export class PuntosService {
     .insert({
         usuario_id: usuarioId,
         tipo: 'canje',
-        monto: -costo,
+        monto: costo,
         compra_id: null,
       }).select('id').single();
 

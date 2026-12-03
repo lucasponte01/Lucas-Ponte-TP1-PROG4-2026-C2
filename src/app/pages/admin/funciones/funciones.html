@@ -92,7 +92,7 @@
           <div class="peliculas-lista">
             @for (item of funciones(); track item.id) {
               <div class="pelicula-item" (click)="seleccionar_funcion_para_editar($index)" style="cursor: pointer;">
-                <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.inicio }} — {{ item.formato }}</span>
+                <span class="pelicula-nombre">{{ $index + 1 }}. {{ item.inicio | date:'dd/MM/yyyy HH:mm'}} — {{ item.formato }}</span>
               </div>
             }
           </div>

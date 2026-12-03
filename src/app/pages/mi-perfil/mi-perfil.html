@@ -16,6 +16,46 @@
       <span class="perfil-badge-total">{{ peliculas().length }} películas</span>
     </section>
 
+    <section class="mis-puntos perfil-card">
+      <div class="puntos-header">
+        <h2>Mis puntos y canjes</h2>
+        <span class="perfil-badge-total">{{ resumenPuntos().saldoActual }} pts disponibles</span>
+      </div>
+
+      <div class="puntos-resumen-grid">
+        <article class="punto-stat">
+          <span class="punto-stat-label">Saldo actual</span>
+          <strong class="punto-stat-valor">{{ resumenPuntos().saldoActual }} pts</strong>
+        </article>
+
+        <article class="punto-stat">
+          <span class="punto-stat-label">Puntos canjeados en compras</span>
+          <strong class="punto-stat-valor punto-stat-canje">-{{ resumenPuntos().totalCanjeado }} pts</strong>
+        </article>
+      </div>
+
+      <h3 class="canjes-subtitulo">Historial de canjes</h3>
+
+      @if (resumenPuntos().canjes.length === 0) {
+        <p class="sin-canjes">Todavía no realizaste canjes con tus puntos.</p>
+      } @else {
+        <ul class="canjes-lista">
+          @for (canje of resumenPuntos().canjes; track canje.id) {
+            <li class="canje-item">
+              <div class="canje-info">
+                <span class="canje-tipo">{{ canje.tipoLabel }}</span>
+              
+                @if (canje.fecha) {
+                  <span class="canje-fecha">{{ canje.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+                }
+              </div>
+              <span class="canje-puntos">-{{ canje.puntosUsados }} pts</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
     <section class="mis-peliculas">
       <h2>Mis películas</h2>
 

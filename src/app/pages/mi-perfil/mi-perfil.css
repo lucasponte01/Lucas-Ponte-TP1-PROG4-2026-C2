@@ -250,3 +250,114 @@
 .link-resenar:hover {
   text-decoration: underline;
 }
+
+.mis-puntos {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.puntos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.puntos-resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.punto-stat {
+  background-color: rgba(15, 32, 36, 0.55);
+  border: 1px solid #366E79;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.punto-stat-label {
+  font-size: 0.82rem;
+  color: #9cbcc4;
+}
+
+.punto-stat-valor {
+  font-size: 1.25rem;
+  color: #41BFAD;
+}
+
+.punto-stat-canje {
+  color: #fca5a5;
+}
+
+.canjes-subtitulo {
+  margin: 0;
+  font-size: 1rem;
+  color: #e2e8f0;
+}
+
+.sin-canjes {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #9cbcc4;
+}
+
+.canjes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.canje-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: rgba(15, 32, 36, 0.45);
+  border: 1px solid rgba(54, 110, 121, 0.6);
+  border-radius: 8px;
+}
+
+.canje-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.canje-tipo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(65, 191, 173, 0.15);
+  color: #41BFAD;
+  border: 1px solid #41BFAD;
+}
+
+.canje-nombre {
+  font-size: 0.92rem;
+  color: #ffffff;
+}
+
+.canje-fecha {
+  font-size: 0.8rem;
+  color: #9cbcc4;
+}
+
+.canje-puntos {
+  font-weight: 700;
+  color: #fca5a5;
+  white-space: nowrap;
+}

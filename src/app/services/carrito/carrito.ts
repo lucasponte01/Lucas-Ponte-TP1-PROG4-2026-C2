@@ -13,12 +13,25 @@ export class CarritoService {
   entradas = computed(() => this.items().filter((i) => i.tipo === 'entrada'));
   productosCandy = computed(() => this.items().filter((i) => i.tipo === 'candy'));
 
+  totalPuntosCanje = computed(() =>
+    this.items().reduce((acc, item) => {
+      if (!item.canjeado || !item.costoPuntos || item.costoPuntos <= 0) return acc;
+      return acc + item.costoPuntos * item.cantidad;
+    }, 0)
+  );
+
   subtotalEntradas = computed(() =>
-    this.entradas().reduce((acc, item) => acc + item.precio * item.cantidad, 0)
+    this.entradas().reduce(
+      (acc, item) => acc + (item.canjeado ? 0 : item.precio * item.cantidad),
+      0
+    )
   );
 
   subtotalCandy = computed(() =>
-    this.productosCandy().reduce((acc, item) => acc + item.precio * item.cantidad, 0)
+    this.productosCandy().reduce(
+      (acc, item) => acc + (item.canjeado ? 0 : item.precio * item.cantidad),
+      0
+    )
   );
 
   totalGeneral = computed(() => this.subtotalEntradas() + this.subtotalCandy());
@@ -33,6 +46,8 @@ export class CarritoService {
     Math.max(0, this.totalGeneral() - this.descuentoMonto())
   );
 
+  
+
   abrir() {
     this.abierto.set(true);
   }
@@ -45,10 +60,7 @@ export class CarritoService {
     this.abierto.update((v) => !v);
   }
 
-  sincronizarButaca(
-    butaca: { id: string; nombre: string; precio: number; detalle?: string },
-    seleccionada: boolean
-  ) {
+  sincronizarButaca(butaca: { id: string; nombre: string; precio: number; detalle?: string; costoPuntos?: number | null },seleccionada: boolean) {
     if (!seleccionada) {
       this.quitarItem(butaca.id, 'entrada', false);
       return;
@@ -64,6 +76,7 @@ export class CarritoService {
         cantidad: 1,
         tipo: 'entrada',
         detalle: butaca.detalle,
+        costoPuntos: butaca.costoPuntos ?? null,
       };
 
       if (idx > -1) {
@@ -87,6 +100,7 @@ export class CarritoService {
         copia[idx] = {
           ...copia[idx],
           cantidad: copia[idx].cantidad + cantidad,
+          
         };
         return copia;
       }
@@ -158,5 +172,33 @@ export class CarritoService {
   quitarCupon() {
     this.cuponAplicado.set(null);
     this.descuentoMonto.set(0);
+  }
+
+  alternarCanjeItem(id: string, tipo: 'entrada' | 'candy', saldoDisponible: number) {
+    this.items.update((lista) =>
+      lista.map((item) => {
+        if (item.id !== id || item.tipo !== tipo) return item;
+        const costoUnit = Number(item.costoPuntos ?? 0);
+        if (costoUnit <= 0) return item;
+
+        // Si ya estaba canjeado, lo devolvemos a pago en dinero
+        if (item.canjeado) {
+          return { ...item, canjeado: false };
+        }
+
+        // Verificamos si alcanza el saldo para canjear este ítem
+        const puntosYaUsados = lista.reduce((sum, i) => {
+          if (!i.canjeado || !i.costoPuntos) return sum;
+          return sum + i.costoPuntos * i.cantidad;
+        }, 0);
+        const costoItem = costoUnit * item.cantidad;
+
+        if (puntosYaUsados + costoItem > saldoDisponible) {
+          return item;
+        }
+
+        return { ...item, canjeado: true };
+      })
+    );
   }
 }
