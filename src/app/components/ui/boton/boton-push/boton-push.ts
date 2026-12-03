@@ -19,7 +19,7 @@ export class BotonPush {
     this.estado.set(null);
 
     try {
-      const { data, error } = await this.supabase.functions.invoke('alertas-estreno', {
+      const { data, error } = await this.supabase.functions.invoke('prueba_vienvenida', {
         body: {
           accion: 'prueba_bienvenida',
           titulo: 'Bienvenido a Fotograma',
