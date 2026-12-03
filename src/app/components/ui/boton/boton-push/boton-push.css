@@ -1,0 +1,16 @@
+.btn_nav {
+  background-color: #41BFAD; /* Turquesa vibrante */
+  color: #1a3036;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.btn_nav:hover {
+  background-color: #427C8E;
+}
